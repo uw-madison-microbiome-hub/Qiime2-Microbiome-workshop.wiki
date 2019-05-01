@@ -1,6 +1,6 @@
-This workflow is based on the QIIME2 tutorials and is meant for users who want to quickly run their amplicon data through the Microbiome Helper virtual box and for internal use. There are more detailed descriptions and tutorials on the QIIME2 website, which we recommend you check out!
+This workshop will cover amplicon-based microbiome analysis using the [QIIME2](https://qiime2.org). This all-day workshop will consist of lectures and hands on training to analyze from raw dataset through publication-quality statistics and visualizations.
+There are more detailed descriptions and tutorials on the QIIME2 website.
 
-If you use this workflow make sure to keep track of the commands you use locally as this page will be updated over time (see "revisions" above for earlier versions).
 
 This workflow assumes that 4 CPUs are available. Also, it's assumed that the input is raw paired-end MiSeq data in demultiplexed FASTQ format located within a folder called raw_data. The filenames are expected to look like this: 105CHE6WT_S325_L001_R1_001.fastq.gz, where each field separated by an _ character corresponds to: (1) the sample name, (2) the sample# on the run, (3) the lane number, (4) the read number (R1 = forward, R2 = reverse), and (5) the set number. You may need to re-name your files to match this format; however, QIIME2 accepts many different input formats so the format and naming scheme you're using may also be supported.
 
