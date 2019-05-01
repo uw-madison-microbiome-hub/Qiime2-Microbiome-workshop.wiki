@@ -4,12 +4,14 @@ There are more detailed descriptions and tutorials on the [QIIME2 website](https
 ## Get Started
 ### Natively installing QIIME2 on your own machine
 
-```
-**Note:** Make sure that your machine is powerful enough for the data set you wish to run. What we are doing today is a very, very small data set, which should not pose any issues on a resonably new standard laptop. However, if you were to run a full data set on a low-end personal computer, you would likely run out of memory and crash it. So make sure that whatever machine you use is up to the task before you start.
-```
+
+>**Note:** Make sure that your machine is powerful enough for the data set you wish to run. What we are doing today is a very, very small data set, which should not pose any issues on a resonably new standard laptop. However, if you were to run a full data set on a low-end personal computer, you would likely run out of memory and crash it. So make sure that whatever machine you use is up to the task before you start.
+
 
 The latest version of Qiime2 can be found [here](https://docs.qiime2.org/2019.1/install/#core-distribution).   
-If you have a Mac or Linux system. You can install using Miniconda.   
+
+If you have a Mac or Linux system -  You can install using Miniconda.   
+
 Other options for every OS including windows OS is   
 [Virtual Box](https://docs.qiime2.org/2019.1/install/virtual/virtualbox/),  
 [Docker](https://docs.qiime2.org/2019.1/install/virtual/docker/) and  
@@ -47,7 +49,29 @@ Pasting in MobaXterm
 
 By default, the pasting utility in MobaXterm is Shift+Insert. You can change this by going into the “Settings” pulldown menu and opening “Keyboard Shortcuts”. Find “Paste” and use the “Edit keyboard shortcut” pulldown to select “Ctrl + V” to make it normal.
 
+## Home directory
+Once you have connected to the sumo computer, you “**land**” within your “**Home**” directory. For `student01`, this would be:
 
+```
+/home/BIOTECH/student01
+```
+
+If at any point you get lost within the labyrinth of directories, simply type cd to come back.
+
+If you would like to back up by a single directory, type cd ..
+
+To know where your terminal is “looking” at any moment, you can invoke the print working directory command: pwd
+
+## $ prompt
+
+The $ in the `Terminal` is simply a way for the computer to notify you that it is ready to receive typed commands. ** Note: The $ is not typed when issuing commands. It is already there.**
+
+For example, `student01` would see the following `Terminal` prompt:
+```
+[student01@sumo ~]$
+```
+
+## Data description
 
 It's assumed that the input is raw paired-end MiSeq data in demultiplexed FASTQ format located within a folder called raw_data. The filenames are expected to look like this: 105CHE6WT_S325_L001_R1_001.fastq.gz, where each field separated by an _ character corresponds to: (1) the sample name, (2) the sample# on the run, (3) the lane number, (4) the read number (R1 = forward, R2 = reverse), and (5) the set number. You may need to re-name your files to match this format; however, QIIME2 accepts many different input formats so the format and naming scheme you're using may also be supported.
 
