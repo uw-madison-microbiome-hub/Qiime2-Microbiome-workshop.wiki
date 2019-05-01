@@ -21,6 +21,7 @@ Run FastQC to allow manual inspection of sequence quality. This is important as 
 
 mkdir fastqc_out
 fastqc -t 4 raw_data/* -o fastqc_out/
+
 1.4 Trim primers with cutadapt
 
 Screen out reads that do not begin with primer sequence and remove primer sequence from reads using cutadapt. The below primers correspond to the 16S V6-V8 region (Bacteria-specific primer set).
@@ -67,10 +68,13 @@ To keep the directory clean you can put the artifact files in a new directory
 
 mkdir reads_qza
     
+`
 qiime tools import --type SampleData[PairedEndSequencesWithQuality] \
                    --input-path primer_trimmed_fastqs \
                    --output-path reads_qza/reads_trimmed.qza \
                    --input-format CasavaOneEightSingleLanePerSampleDirFmt
+`
+
 1.6 Generating table of sample depths at each step
 
 The script qiime2_fastq_lengths.py, which is part of the Microbiome Helper repo, will output a table of the number of reads in each FASTQ found within a set of QZA files. In other words, it's a way to summarize how read depths change at multiple stages along the workflow.
