@@ -14,7 +14,10 @@ You can format the metadata file (which is in a compatible format to the QIIME1 
 
 You should run this workflow in a conda environment, which makes sure the correct version of the Python packages required by QIIME2 are being used. You can activate this conda environment with this command:
 
+```
 source activate qiime2-2018.8
+```
+
 1.3 Inspect read quality
 
 Run FastQC to allow manual inspection of sequence quality. This is important as a sanity check that your reads are of reasonable quality and to determine how your reads should be trimmed in downstream steps. In particular, you'll want to determine at what length the reads can be trimmed so that low quality bases near the end of the reads are discarded while sufficient reads remain overlapping between the forward and reverse reads. You can run FastQC with this command:
@@ -68,12 +71,12 @@ To keep the directory clean you can put the artifact files in a new directory
 
 mkdir reads_qza
     
-`
+```
 qiime tools import --type SampleData[PairedEndSequencesWithQuality] \
                    --input-path primer_trimmed_fastqs \
                    --output-path reads_qza/reads_trimmed.qza \
                    --input-format CasavaOneEightSingleLanePerSampleDirFmt
-`
+```
 
 1.6 Generating table of sample depths at each step
 
