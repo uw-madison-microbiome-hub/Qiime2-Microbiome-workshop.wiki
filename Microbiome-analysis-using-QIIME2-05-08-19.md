@@ -4,15 +4,16 @@ There are more detailed descriptions and tutorials on the [QIIME2 website](https
 ## Get Started
 ### Natively installing QIIME2 on your own machine
 
+```
 **Note:** Make sure that your machine is powerful enough for the data set you wish to run. What we are doing today is a very, very small data set, which should not pose any issues on a resonably new standard laptop. However, if you were to run a full data set on a low-end personal computer, you would likely run out of memory and crash it. So make sure that whatever machine you use is up to the task before you start.
+```
 
-
-The latest version of Qiime2 can be found [here](https://docs.qiime2.org/2019.1/install/#core-distribution). 
-If you have a Mac or Linux system. You can install using Miniconda. 
-Other options for every OS including windows OS is 
-[Virtual Box](https://docs.qiime2.org/2019.1/install/virtual/virtualbox/),
-[Docker](https://docs.qiime2.org/2019.1/install/virtual/docker/) and
-[Amazon Web Services](https://docs.qiime2.org/2019.1/install/virtual/aws/)
+The latest version of Qiime2 can be found [here](https://docs.qiime2.org/2019.1/install/#core-distribution).   
+If you have a Mac or Linux system. You can install using Miniconda.   
+Other options for every OS including windows OS is   
+[Virtual Box](https://docs.qiime2.org/2019.1/install/virtual/virtualbox/),  
+[Docker](https://docs.qiime2.org/2019.1/install/virtual/docker/) and  
+[Amazon Web Services](https://docs.qiime2.org/2019.1/install/virtual/aws/) 
 
 ## Connect to the BRC Linux Computer
 We will remotely connect to the BRC Linux computer named `sumo` for these exercises.
