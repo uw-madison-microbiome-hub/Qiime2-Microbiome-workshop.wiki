@@ -1,8 +1,49 @@
 This workshop will cover amplicon-based microbiome analysis using the [QIIME2](https://qiime2.org). This all-day workshop will consist of lectures and hands on training to analyze from raw dataset through publication-quality statistics and visualizations.
-There are more detailed descriptions and tutorials on the QIIME2 website.
+There are more detailed descriptions and tutorials on the [QIIME2 website](https://docs.qiime2.org/2019.1/tutorials/).
+
+## Get Started
+Download and run mothur on your own machine
+Computational requirement
+Make sure that your machine is powerful enough for the data set you wish to run. What we are doing today is a very, very small data set, which should not pose any issues on a resonably new standard laptop. However, if you were to run a full data set on a low-end personal computer, you would likely run out of memory and crash it. Not to mention that many steps in mothur processing are very time-intensive. If you can, find a way to access a large server to run full data sets. My laptop has 16Gb of RAM and 4 processors. With these specifications, running on 2 processors, a small data set of ~25 samples (V4) takes about a day. A large data set of 400+ samples may take weeks. A V3-4 data set of any reasonable size would likely crash my machine (see the “large distance matrix” section below for an explanation). So make sure that whatever machine you use is up to the task before you start.
+
+Download the latest verison of mothur
+The latest mothur release can be found here. Go to the github page and download the latest version. At time of writing, it was version 1.40.5 Make sure to keep track of what version of mothur you are running, as it is important to report in any manuscript using data processed in mothur. Download the zip file appropriate for your operating system and place it on your desktop. You may choose to move it later, but for today we will leave it there. Unzip the file to a folder on the desktop, and rename the folder “mothur-1.40.X”. Inside you will find the mothur executable (mothur.exe), as well as other executables which certain parts of the mothur workflow rely on. Congratulations, you have downloaded the program.
+
+## Connect to the BRC Linux Computer
+We will remotely connect to the BRC Linux computer named `sumo` for these exercises.
+
+### Connect from a Mac
+Open a Terminal (if you are not sure where that is simply search for the word Terminal with “Spotlight” tool i.e. the top right magnifying glass icon)
+Within the Terminal, type the following command adapted with your own studentxx account (shown here for student01): ssh -Y student01@sumo.biotech.wisc.edu
+The -Y option allows passing of any graphics from the BRC Linux computer. The XQartz program should be installed for this to work (See https://www.xquartz.org)
+sumo is the name of the computer.
+
+### Connect from a Windows PC
+There are 2 ways to connect to a remote computer:
+
+### Standard connection
+
+Start MobaXterm
+In the main window, type the ssh command containing your username and the computer name. For example for student01, you would write: ssh -Y student01@sumo.biotech.wisc.edu
+The -Y option allows passing of any graphics from the BRC Linux computer.
+
+### GUI method connection
+
+Start MobaXterm
+In the QuickConnect text box (upper left), enter the name of the computer you want to connect to: e.g. @sumo.biotech.wisc.edu
+Press the Return button
+In the next window, click on the SSH icon (upper left). Click OK
+At the “Login:” prompt that appears within the main window, enter the username provided e.g. student01
+Enter the password provided (Note: nothing gets printed)
+You may be asked if you want to save the password. Click NO
+You should now be logged in the remote computer on the main window.
+Pasting in MobaXterm
+
+By default, the pasting utility in MobaXterm is Shift+Insert. You can change this by going into the “Settings” pulldown menu and opening “Keyboard Shortcuts”. Find “Paste” and use the “Edit keyboard shortcut” pulldown to select “Ctrl + V” to make it normal.
 
 
-This workflow assumes that 4 CPUs are available. Also, it's assumed that the input is raw paired-end MiSeq data in demultiplexed FASTQ format located within a folder called raw_data. The filenames are expected to look like this: 105CHE6WT_S325_L001_R1_001.fastq.gz, where each field separated by an _ character corresponds to: (1) the sample name, (2) the sample# on the run, (3) the lane number, (4) the read number (R1 = forward, R2 = reverse), and (5) the set number. You may need to re-name your files to match this format; however, QIIME2 accepts many different input formats so the format and naming scheme you're using may also be supported.
+
+It's assumed that the input is raw paired-end MiSeq data in demultiplexed FASTQ format located within a folder called raw_data. The filenames are expected to look like this: 105CHE6WT_S325_L001_R1_001.fastq.gz, where each field separated by an _ character corresponds to: (1) the sample name, (2) the sample# on the run, (3) the lane number, (4) the read number (R1 = forward, R2 = reverse), and (5) the set number. You may need to re-name your files to match this format; however, QIIME2 accepts many different input formats so the format and naming scheme you're using may also be supported.
 
 1. First steps
 
