@@ -102,7 +102,7 @@ $ /home/BIOTECH/student01/080519_qiime2_tutorial
 
 In this tutorial you’ll use QIIME 2 to perform an analysis of soil samples from the Atacama Desert in northern Chile. The Atacama Desert is one of the most arid locations on Earth, with some areas receiving less than a millimeter of rain per decade. Despite this extreme aridity, there are microbes living in the soil. The soil microbiomes profiled in this study follow two east-west transects, Baquedano and Yungay, across which average soil relative humidity is positively correlated with elevation (higher elevations are less arid and thus have higher average soil relative humidity). Along these transects, pits were dug at each site and soil samples were collected from three depths in each pit.
 ```
-The data used in this tutorial is presented in: Significant Impacts of Increasing Aridity on the Arid Soil Microbiome. Julia W. Neilson, Katy Califf, Cesar Cardona, Audrey Copeland, Will van Treuren, Karen L. Josephson, Rob Knight, Jack A. Gilbert, Jay Quade, J. Gregory Caporaso, and Raina M. Maier. mSystems May 2017, 2 (3) e00195-16; DOI: 10.1128/mSystems.00195-16.
+>The data used in this tutorial is presented in: Significant Impacts of Increasing Aridity on the Arid Soil Microbiome. Julia W. Neilson, Katy Califf, Cesar Cardona, Audrey Copeland, Will van Treuren, Karen L. Josephson, Rob Knight, Jack A. Gilbert, Jay Quade, J. Gregory Caporaso, and Raina M. Maier. mSystems May 2017, 2 (3) e00195-16; DOI: 10.1128/mSystems.00195-16.
 ```
 It's assumed that the input is raw paired-end MiSeq data in demultiplexed FASTQ format located within a folder called raw_data. The filenames are expected to look like this: 105CHE6WT_S325_L001_R1_001.fastq.gz, where each field separated by an _ character corresponds to: (1) the sample name, (2) the sample# on the run, (3) the lane number, (4) the read number (R1 = forward, R2 = reverse), and (5) the set number. You may need to re-name your files to match this format; however, QIIME2 accepts many different input formats so the format and naming scheme you're using may also be supported.
 
@@ -133,65 +133,19 @@ You should run this workflow in a conda environment, which makes sure the correc
 source activate qiime2-2019.1
 ```
 
-1.3 Inspect read quality
+## Paired-end read analysis commands
+To analyze these data, the sequences that you just downloaded must first be imported into an artifact of type EMPPairedEndSequences.
 
-Run FastQC to allow manual inspection of sequence quality. This is important as a sanity check that your reads are of reasonable quality and to determine how your reads should be trimmed in downstream steps. In particular, you'll want to determine at what length the reads can be trimmed so that low quality bases near the end of the reads are discarded while sufficient reads remain overlapping between the forward and reverse reads. You can run FastQC with this command:
 
-mkdir fastqc_out
-fastqc -t 4 raw_data/* -o fastqc_out/
+qiime tools import --type EMPPairedEndSequences --input-path raw_data --output-path paired-end-sequences.qza
 
-1.4 Trim primers with cutadapt
+You next can demultiplex the sequence reads. This requires the sample metadata file, and you must indicate which column in that file contains the per-sample barcodes. In this case, that column name is BarcodeSequence. In this data set, the barcode reads are the reverse complement of those included in the sample metadata file, so we additionally include the --p-rev-comp-mapping-barcodes parameter. After demultiplexing, we can generate and view a summary of how many sequences were obtained per sample.
 
-Screen out reads that do not begin with primer sequence and remove primer sequence from reads using cutadapt. The below primers correspond to the 16S V6-V8 region (Bacteria-specific primer set).
 
-mkdir primer_trimmed_fastqs
+qiime demux emp-paired --m-barcodes-file sample-metadata.tsv --m-barcodes-column BarcodeSequence --i-seqs emp-paired-end-sequences.qza --o-per-sample-sequences demux.qza --p-rev-comp-mapping-barcodes
 
-parallel --link --jobs 4 \
-  'cutadapt \
-    --pair-filter any \
-    --no-indels \
-    --discard-untrimmed \
-    -g ACGCGHNRAACCTTACC \
-    -G ACGGGCRGTGWGTRCAA \
-    -o primer_trimmed_fastqs/{1/} \
-    -p primer_trimmed_fastqs/{2/} \
-    {1} {2} \
-    > primer_trimmed_fastqs/{1/}_cutadapt_log.txt' \
-  ::: raw_data/*_R1_*.fastq.gz ::: raw_data/*_R2_*.fastq.gz
-If using 16S V4/V5 primers, use these options in the above command:
+qiime demux summarize --i-data demux.qza --o-visualization demux.qzv
 
-    -g GTGYCAGCMGCCGCGGTAA \
-    -G CCGYCAATTYMTTTRAGTTT \
-If using 16S V6/V8 Archaeal primers, use these options in the above command:
-
-    -g TYAATYGGANTCAACRCC \
-    -G CRGTGWGTRCAAGGRGCA \
-If using 18S V4 primers, use these options in the above command:
-
-    -g CYGCGGTAATTCCAGCTC \
-    -G AYGGTATCTRATCRTCTTYG \
-If using Fungal ITS2 primers, use these options in the above command:
-
-    -g GTGAATCATCGAATCTTTGAA \
-    -G TCCTCCGCTTATTGATATGC \
-Each sample's logfile created above can be parsed to put the counts of passing reads into a single table (cutadapt_log.txt by default).
-
-parse_cutadapt_logs.py -i primer_trimmed_fastqs/*log.txt
-Lastly, remove the intermediate cutadapt logfiles:
-
-rm primer_trimmed_fastqs/*log.txt
-1.5 Import primer trimmed FASTQs as QIIME2 artifact
-
-To keep the directory clean you can put the artifact files in a new directory
-
-mkdir reads_qza
-    
-```
-qiime tools import --type SampleData[PairedEndSequencesWithQuality] \
-                   --input-path primer_trimmed_fastqs \
-                   --output-path reads_qza/reads_trimmed.qza \
-                   --input-format CasavaOneEightSingleLanePerSampleDirFmt
-```
 
 2B. Running DADA2 workflow :
 
@@ -199,43 +153,40 @@ Running the DADA2 pipeline is more straight-forward than the above, but is slowe
 
 2B.1 Running DADA2
 
-qiime dada2 denoise-paired --i-demultiplexed-seqs reads_qza/reads_trimmed.qza \
-                           --p-trunc-len-f 270 \
-                           --p-trunc-len-r 210 \
-                           --p-max-ee 3 \
-                           --p-n-threads 4 \
-                           --output-dir dada2_output
+qiime dada2 denoise-paired --i-demultiplexed-seqs reads_qza/reads_trimmed.qza --p-trunc-len-f 270 --p-trunc-len-r 210 --p-max-ee 3 --p-n-threads 4 --output-dir dada2_output
+
 2B.2 Convert stats QZA to TSV
 
 You should take a look at the read count table to see how many reads were retained at each step of the DADA2 pipeline:
 
 qiime tools export --input-path dada2_output/denoising_stats.qza --output-path dada2_output
+
 3. Filtering resultant table
 
 3.1 Summarize output table
 
 Once a denoising pipeline has been run you can summarize the output table with the below command, which will create a visualization artifact for you to view. You should use this visualization to decide how to filter your table and also if you want to rarefy your data (which simplifies your analyses, but throws out data!) you can choose a cut-off based on this file.
 
-qiime feature-table summarize --i-table deblur_output/table.qza --o-visualization deblur_output/deblur_table_summary.qzv
+qiime feature-table summarize --i-table dada2_output/table.qza --o-visualization dada2_output/dada2_table_summary.qzv
 
 3.2 Filter out rare ASVs
+
+mkdir filtered
 
 Based on the above summary visualization you can choose a cut-off for how frequent a variant needs to be (and optionally how many samples need to have the variant) for it to be retained. One possible choice would be to remove all ASVs that have a frequency of less than 0.1% of the mean sample depth. This cut-off excludes ASVs that are likely due to MiSeq bleed-through between runs (reported by Illumina to be 0.1% of reads). To calculate this cut-off you would identify the mean sample depth in the above visualization, multiply it by 0.001, and round to the nearest integer.
 
 Once you've determined how you would like to filter your table you can do so with this command (X is a placeholder for your choice):
 
-qiime feature-table filter-features --i-table deblur_output/table.qza \
-                                    --p-min-frequency X \
-                                    --p-min-samples 1 \
-                                    --o-filtered-table deblur_output/deblur_table_filt.qza
+qiime feature-table filter-features --i-table dada2_output/table.qza --p-min-frequency X --p-min-samples 1 --o-filtered-table dada2_output/filtered/dada2_table_filt.qza      
+
 Since the ASVs will be in a separate FASTA file you can exclude the low frequency ASVs from the sequence file with this command:
 
-qiime feature-table filter-seqs --i-data deblur_output/representative_sequences.qza \
-                                --i-table deblur_output/deblur_table_filt.qza \
-                                --o-filtered-data deblur_output/rep_seqs_filt.qza
+qiime feature-table filter-seqs --i-data dada2_output/representative_sequences.qza \
+                                --i-table dada2_output/filtered/dada2_table_filt.qza \
+                                --o-filtered-data dada2_output/filtered/rep_seqs_filt.qza
 Finally, you can make a new summary of the filtered abundance table:
 
-qiime feature-table summarize --i-table deblur_output/deblur_table_filt.qza --o-visualization deblur_output/deblur_table_filt_summary.qzv
+qiime feature-table summarize --i-table dada2_output/filtered/deblur_table_filt.qza --o-visualization dada2_output/filtered/dada2_table_filt_summary.qzv
 
 4. Build quick phylogeny with FastTree
 
@@ -243,58 +194,53 @@ qiime feature-table summarize --i-table deblur_output/deblur_table_filt.qza --o-
 
 We'll need to make a multiple-sequence alignment of the ASVs before running FastTree. First, we'll make a folder for the output files.
 
-mkdir tree_out
+mkdir phylogeny
 We'll use MAFFT to make a de novo multiple-sequence alignment of the ASVs.
 
-qiime alignment mafft --i-sequences deblur_output/rep_seqs_filt.qza \
+qiime alignment mafft --i-sequences dada2_output/filtered/rep_seqs_filt.qza \
                       --p-n-threads 4 \
-                      --o-alignment tree_out/rep_seqs_filt_aligned.qza
+                      --o-alignment phylogeny/rep_seqs_filt_aligned.qza
 4.2 Filtering multiple-sequence alignment
 
 Variable positions in the alignment need to be masked before FastTree is run, which can be done with this command:
 
-qiime alignment mask --i-alignment tree_out/rep_seqs_filt_aligned.qza \
-  --o-masked-alignment tree_out/rep_seqs_filt_aligned_masked.qza
+qiime alignment mask --i-alignment phylogeny/rep_seqs_filt_aligned.qza \
+  --o-masked-alignment phylogeny/rep_seqs_filt_aligned_masked.qza
 4.3 Running FastTree
 
 Finally FastTree can be run on this masked multiple-sequence alignment:
 
-qiime phylogeny fasttree --i-alignment tree_out/rep_seqs_filt_aligned_masked.qza \
+qiime phylogeny fasttree --i-alignment phylogeny/rep_seqs_filt_aligned_masked.qza \
                          --p-n-threads 4 \
-                         --o-tree tree_out/rep_seqs_filt_aligned_masked_tree
+                         --o-tree phylogeny/rep_seqs_filt_aligned_masked_tree
 4.4 Add root to tree
 
 FastTree returns an unrooted tree. One basic way to add a root to a tree is to add it add it at the midpoint of the largest tip-to-tip distance in the tree, which is done with this command:
 
-qiime phylogeny midpoint-root --i-tree tree_out/rep_seqs_filt_aligned_masked_tree.qza \
-                              --o-rooted-tree tree_out/rep_seqs_filt_aligned_masked_tree_rooted.qza
+qiime phylogeny midpoint-root --i-tree phylogeny/rep_seqs_filt_aligned_masked_tree.qza \
+                              --o-rooted-tree phylogeny/rep_seqs_filt_aligned_masked_tree_rooted.qza
 5. Generate rarefaction curves
 
 A key quality control step is to plot rarefaction curves for all of your samples to determine if you performed sufficient sequencing. The below command will generate these plots (X is a placeholder for the maximum depth in your dataset, which you can determine by running the summarize command above).
 
-qiime diversity alpha-rarefaction --i-table deblur_output/deblur_table_filt.qza \
+qiime diversity alpha-rarefaction --i-table dada2_output/filtered/dada2_table_filt.qza \
                                   --p-max-depth X \
                                   --p-steps 20 \
-                                  --i-phylogeny tree_out/rep_seqs_filt_aligned_masked_tree_rooted.qza \
+                                  --i-phylogeny phylogeny/rep_seqs_filt_aligned_masked_tree_rooted.qza \
                                   --m-metadata-file metadata.txt \
                                   --o-visualization rarefaction_curves.qzv
 For some reason, the QIIME2 default in the above curves with the metadata file (which you can see in the visualization) is to not give you the option of seeing each sample's rarefaction curve individually (even though this is the default later on in stacked barplots!), only the "grouped" curves by each metadata type. As it can be quite important in data QC to see if you have inconsistent samples, we need to rerun the above command, but this time omitting the metadata file (use the same X for the maximum depth, as above).
 
-qiime diversity alpha-rarefaction --i-table deblur_output/deblur_table_filt.qza \
+qiime diversity alpha-rarefaction --i-table dada2_output/filtered/deblur_table_filt.qza \
                                   --p-max-depth X \
                                   --p-steps 20 \
-                                  --i-phylogeny tree_out/rep_seqs_filt_aligned_masked_tree_rooted.qza \
+                                  --i-phylogeny phylogeny/rep_seqs_filt_aligned_masked_tree_rooted.qza \
                                   --o-visualization rarefaction_curves_eachsample.qzv
 6. Assign taxonomy
 
-You can assign taxonomy to your ASVs using a Naive-Bayes approach implemented in the scikit learn Python library and the SILVA database. Note that we have trained classifiers for a few different amplicon regions already (which are available in the /home/shared/taxa_classifiers folder), but you will need to generate your own if your region of interest isn't there. The classifier filename below is for the V6/V8 B969F-BA1406R region. The regions that we have trained classifiers for are:
+You can assign taxonomy to your ASVs using a Naive-Bayes approach implemented in the scikit learn Python library and the SILVA database. Note that we have trained classifiers, but you will need to generate your own if your region of interest isn't there. 
 
-16S V4/V5 region (classifier_silva_132_99_16S_V4.V5_515F_926R.qza)
-16S V6/V8 region (classifier_silva_132_99_16S_V6.V8_B969F_BA1406R.qza)
-16S V6/V8 region targeting archaea (classifier_silva_132_99_16S_V6.V8_A956F_A1401R.qza)
-16S V3/V4 region targeting cyanobacteria (classifier_silva_132_99_16S_V3.V4_CYA359F_CYA781R.qza)
-18S V4 region (classifier_silva_132_99_18S_V4_E572F_E1009R.qza)
-Full ITS (classifier_sh_refs_qiime_ver7_99_s_01.12.2017_ITS.qza)
+
 qiime feature-classifier classify-sklearn --i-reads deblur_output/rep_seqs_filt.qza \
                                           --i-classifier /home/shared/taxa_classifiers/classifier_silva_132_99_16S_V6.V8_B969F_BA1406R.qza \
                                           --p-n-jobs 4 \
