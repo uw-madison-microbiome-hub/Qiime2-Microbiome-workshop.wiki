@@ -32,7 +32,8 @@ There are 2 ways to connect to a remote computer:
 ### Standard connection
 
 Start MobaXterm
-In the main window, type the ssh command containing your username and the computer name. For example for student01, you would write: ssh -Y student01@sumo.biotech.wisc.edu
+In the main window, type the ssh command containing your username and the computer name.   
+For example for student01, you would write: `ssh -Y student01@sumo.biotech.wisc.edu` 
 The -Y option allows passing of any graphics from the BRC Linux computer.
 
 ### GUI method connection
@@ -71,22 +72,65 @@ For example, `student01` would see the following `Terminal` prompt:
 [student01@sumo ~]$
 ```
 
+## Project folder: Stay organized
+It is a general good practice to create a project folder or working directory in order to separate files from various projects. We will use the name 080519_qiime2_tutorial. Therefore, our first task is to create this directory within the most logical place: our “Home” directory.
+
+First we can verify that we are indeed within the “Home” directory with the print working directory command pwd.
+
+$ pwd
+$ /home/BIOTECH/student01
+Then, we create the directory with mkdir
+
+Create a project folder
+
+$ mkdir 080519_qiime2_tutorial
+We can verify that this directory exists by checking the content of our “Home” directory with the list command ls
+
+$ ls
+080519_qiime2_tutorial
+Next, move into your miseq_sop folder. This will be done with the change directory command cd into miseq_sop:
+
+Change directory
+
+$ cd 080519_qiime2_tutorial
+We can check that this worked with the command print working directory pwd. For student01, this would look like:
+
+$ pwd
+$ /home/BIOTECH/student01/080519_qiime2_tutorial
+
 ## Data description
 
+In this tutorial you’ll use QIIME 2 to perform an analysis of soil samples from the Atacama Desert in northern Chile. The Atacama Desert is one of the most arid locations on Earth, with some areas receiving less than a millimeter of rain per decade. Despite this extreme aridity, there are microbes living in the soil. The soil microbiomes profiled in this study follow two east-west transects, Baquedano and Yungay, across which average soil relative humidity is positively correlated with elevation (higher elevations are less arid and thus have higher average soil relative humidity). Along these transects, pits were dug at each site and soil samples were collected from three depths in each pit.
+```
+The data used in this tutorial is presented in: Significant Impacts of Increasing Aridity on the Arid Soil Microbiome. Julia W. Neilson, Katy Califf, Cesar Cardona, Audrey Copeland, Will van Treuren, Karen L. Josephson, Rob Knight, Jack A. Gilbert, Jay Quade, J. Gregory Caporaso, and Raina M. Maier. mSystems May 2017, 2 (3) e00195-16; DOI: 10.1128/mSystems.00195-16.
+```
 It's assumed that the input is raw paired-end MiSeq data in demultiplexed FASTQ format located within a folder called raw_data. The filenames are expected to look like this: 105CHE6WT_S325_L001_R1_001.fastq.gz, where each field separated by an _ character corresponds to: (1) the sample name, (2) the sample# on the run, (3) the lane number, (4) the read number (R1 = forward, R2 = reverse), and (5) the set number. You may need to re-name your files to match this format; however, QIIME2 accepts many different input formats so the format and naming scheme you're using may also be supported.
+
+### Downloading data
+
+mkdir raw_data
+
+**Forward reads** 
+wget -O "raw_data/forward.fastq.gz" "https://data.qiime2.org/2019.1/tutorials/atacama-soils/10p/forward.fastq.gz"
+**Reverse reads** 
+wget -O "raw_data/reverse.fastq.gz" "https://data.qiime2.org/2019.1/tutorials/atacama-soils/10p/reverse.fastq.gz"
+**Barcodes**  
+wget -O "raw_data/barcodes.fastq.gz" "https://data.qiime2.org/2019.1/tutorials/atacama-soils/10p/barcodes.fastq.gz"
 
 1. First steps
 
 1.1 Format metadata file
 
-You can format the metadata file (which is in a compatible format to the QIIME1 mapping files) in a spreadsheet and validate the format using a google spreadsheet plugin as described on the QIIME2 website. The only required column is the sample id column, which should be first. All other columns should correspond to sample metadata. Below, we use the default filename of metadata.txt.
+You can format the metadata file in a spreadsheet and validate the format using a google spreadsheet plugin 'Keemei' as described on the QIIME2 website. The only required column is the sample id column, which should be first. All other columns should correspond to sample metadata. Below, we use the default filename of metadata.txt.
+
+wget -O "sample-metadata.tsv" "https://data.qiime2.org/2019.1/tutorials/atacama-soils/sample_metadata.tsv"
 
 1.2 Activate conda environment
 
 You should run this workflow in a conda environment, which makes sure the correct version of the Python packages required by QIIME2 are being used. You can activate this conda environment with this command:
 
 ```
-source activate qiime2-2018.8
+source activate qiime2-2019.1
 ```
 
 1.3 Inspect read quality
@@ -149,77 +193,7 @@ qiime tools import --type SampleData[PairedEndSequencesWithQuality] \
                    --input-format CasavaOneEightSingleLanePerSampleDirFmt
 ```
 
-1.6 Generating table of sample depths at each step
-
-The script qiime2_fastq_lengths.py, which is part of the Microbiome Helper repo, will output a table of the number of reads in each FASTQ found within a set of QZA files. In other words, it's a way to summarize how read depths change at multiple stages along the workflow.
-
-The command takes on this structure (where at least one QZA file containing FASTQ files needs to be specified):
-
-qiime2_fastq_lengths.py [QZA1] [QZA2] ... [QZAN] --proc 4 -o read_counts.tsv 
-At this stage the main 2 pipelines you can use are based on either deblur or DADA2.
-
-2A. Prepping and running deblur workflow (Option 1):
-
-2A.1 Join paired-end reads
-
-Currently deblur doesn't support unjoined paired-end reads. Forward and reverse reads can be joined with VSEARCH:
-
-qiime vsearch join-pairs --i-demultiplexed-seqs reads_qza/reads_trimmed.qza \
-                         --o-joined-sequences reads_qza/reads_trimmed_joined.qza
-2A.2 Filter out low-quality reads.
-
-This command will filter out low-quality reads based on the default options.
-
-qiime quality-filter q-score-joined --i-demux reads_qza/reads_trimmed_joined.qza \
-                                    --o-filter-stats filt_stats.qza \
-                                    --o-filtered-sequences reads_qza/reads_trimmed_joined_filt.qza
-It is a good idea at this point just to verify that there haven't been any substantial losses of reads, before going through the whole ASV process, at either the joining or Q-filtering steps above (the cutadapt_log.txt above should be verified for the original read trimming):
-
-qiime2_fastq_lengths.py reads_qza/reads_trimmed.qza reads_qza/reads_trimmed_joined.qza reads_qza/reads_trimmed_joined_filt.qza --proc 4 -o read_counts.tsv 
-2A.3 Running deblur
-
-Run the deblur workflow to correct reads and get amplicon sequence variants (ASVs). Note that the below command will retain singletons, which would have been filtered out unless we set --p-min-reads 1, and is for 16S sequences only. For other amplicon regions, you can either use the denoise-other option in the command and specify a reference database of sequences to use for positive filtering (as in the below versions for 18S and ITS) or use DADA2 as described below (the former still being preferred due to speed considerations).
-
-Note that you will need to trim all sequences to the same length with the --p-trim-length option if you get an error. In order to determine the correct length to trim down to, run the following QC summary on the joined reads:
-
-qiime demux summarize --i-data reads_qza/reads_trimmed_joined_filt.qza --o-visualization reads_trimmed_joined_filt_summary.qzv
-You would then use the generated visualization (Interactive Quality Plot tab) in order to select a length to trim back to that maintains the largest/acceptable quantity of reads. Finally, input that length in the deblur option --p-trim-length below and rerun the command.
-
-qiime deblur denoise-16S --i-demultiplexed-seqs reads_qza/reads_trimmed_joined_filt.qza \
-                         --p-trim-length -1 \
-                         --p-sample-stats \
-                         --p-jobs-to-start 4 \
-                         --p-min-reads 1 \
-                         --output-dir deblur_output
-For the 18S version (note the first command imports the deblur database and only needs to be run once on your system):
-
-qiime tools import \
-  --input-path /home/shared/rRNA_db/gb203_pr2_all_10_28_99p_clean.fasta \
-  --output-path gb203_pr2_all_10_28_99p_clean.qza \
-  --type 'FeatureData[Sequence]'
-
-qiime deblur denoise-other --i-demultiplexed-seqs reads_qza/reads_trimmed_joined_filt.qza \
-                           --i-reference-seqs /home/shared/rRNA_db/gb203_pr2_all_10_28_99p_clean.qza \
-                           --p-trim-length -1 \
-                           --p-sample-stats \
-                           --p-jobs-to-start 4 \
-                           --p-min-reads 1 \
-                           --output-dir deblur_output
-For the ITS version (note the first command imports the deblur database and only needs to be run once on your system):
-
-qiime tools import \
-  --input-path /home/shared/rRNA_db/UNITE_sh_refs_qiime_ver7_dynamic_20.11.2016.fasta \
-  --output-path UNITE_sh_refs_qiime_ver7_dynamic_20.11.2016.qza \
-  --type 'FeatureData[Sequence]'
-
-qiime deblur denoise-other --i-demultiplexed-seqs reads_qza/reads_trimmed_joined_filt.qza \
-                           --i-reference-seqs /home/shared/rRNA_db/UNITE_sh_refs_qiime_ver7_dynamic_20.11.2016.qza \
-                           --p-trim-length -1 \
-                           --p-sample-stats \
-                           --p-jobs-to-start 4 \
-                           --p-min-reads 1 \
-                           --output-dir deblur_output
-2B. Running DADA2 workflow (Option 2):
+2B. Running DADA2 workflow :
 
 Running the DADA2 pipeline is more straight-forward than the above, but is slower.
 
@@ -243,6 +217,7 @@ qiime tools export --input-path dada2_output/denoising_stats.qza --output-path d
 Once a denoising pipeline has been run you can summarize the output table with the below command, which will create a visualization artifact for you to view. You should use this visualization to decide how to filter your table and also if you want to rarefy your data (which simplifies your analyses, but throws out data!) you can choose a cut-off based on this file.
 
 qiime feature-table summarize --i-table deblur_output/table.qza --o-visualization deblur_output/deblur_table_summary.qzv
+
 3.2 Filter out rare ASVs
 
 Based on the above summary visualization you can choose a cut-off for how frequent a variant needs to be (and optionally how many samples need to have the variant) for it to be retained. One possible choice would be to remove all ASVs that have a frequency of less than 0.1% of the mean sample depth. This cut-off excludes ASVs that are likely due to MiSeq bleed-through between runs (reported by Illumina to be 0.1% of reads). To calculate this cut-off you would identify the mean sample depth in the above visualization, multiply it by 0.001, and round to the nearest integer.
@@ -261,6 +236,7 @@ qiime feature-table filter-seqs --i-data deblur_output/representative_sequences.
 Finally, you can make a new summary of the filtered abundance table:
 
 qiime feature-table summarize --i-table deblur_output/deblur_table_filt.qza --o-visualization deblur_output/deblur_table_filt_summary.qzv
+
 4. Build quick phylogeny with FastTree
 
 4.1 Making multiple-sequence alignment
@@ -345,6 +321,7 @@ qiime taxa barplot --i-table deblur_output/deblur_table_filt_CATEGORY.qza \
                    --i-taxonomy taxa/classification.qza \
                    --m-metadata-file metadata.txt \
                    --o-visualization taxa/taxa_barplot_CATEGORY.qzv
+
 7. Calculating diversity metrics and generating ordination plots
 
 Common alpha and beta-diversity metrics can be calculated with a single command in QIIME2. In addition, ordination plots (such as PCoA plots for weighted UniFrac distances) will be generated automatically as well. This command will also rarefy all samples to the sample sequencing depth before calculating these metrics (X is a placeholder for the lowest reasonable sample depth; samples with depth below this cut-off will be excluded).
@@ -360,6 +337,7 @@ You can then produce an alpha-diversity Shannon metric boxplot comparing the dif
 qiime diversity alpha-group-significance --i-alpha-diversity diversity/shannon_vector.qza \
                                          --m-metadata-file metadata.txt \
                                          --o-visualization diversity/shannon_compare_groups.qzv
+
 8. Identifying deferentially abundant features with ANCOM
 
 ANCOM is one method to test for difference in the relative abundance of features between sample groupings. It is a compositional approach that makes no assumptions about feature distributions. However, it requires that all features have non-zero abundances so a pseudocount of 1 first needs to be added:
