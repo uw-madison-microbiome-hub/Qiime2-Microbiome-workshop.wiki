@@ -33,7 +33,7 @@ There are 2 ways to connect to a remote computer:
 
 Start MobaXterm
 In the main window, type the ssh command containing your username and the computer name.   
-For example for student01, you would write: `ssh -Y student01@sumo.biotech.wisc.edu` 
+For example for student01, you would write: `ssh -Y student01@sumo.biotech.wisc.edu`      
 The -Y option allows passing of any graphics from the BRC Linux computer.
 
 ### GUI method connection
@@ -77,26 +77,26 @@ It is a general good practice to create a project folder or working directory in
 
 First we can verify that we are indeed within the “Home” directory with the print working directory command pwd.
 
-$ pwd
-$ /home/BIOTECH/student01
+$ pwd    
+$ /home/BIOTECH/student01    
 Then, we create the directory with mkdir
 
 Create a project folder
 
-$ mkdir 080519_qiime2_tutorial
+$ mkdir 080519_qiime2_tutorial    
 We can verify that this directory exists by checking the content of our “Home” directory with the list command ls
 
-$ ls
-080519_qiime2_tutorial
-Next, move into your miseq_sop folder. This will be done with the change directory command cd into miseq_sop:
+$ ls      
+080519_qiime2_tutorial     
+Next, move into your  080519_qiime2_tutorial folder. This will be done with the change directory command cd into  080519_qiime2_tutorial:
 
 Change directory
 
-$ cd 080519_qiime2_tutorial
+$ cd 080519_qiime2_tutorial.    
 We can check that this worked with the command print working directory pwd. For student01, this would look like:
 
-$ pwd
-$ /home/BIOTECH/student01/080519_qiime2_tutorial
+$ pwd    
+$ /home/BIOTECH/student01/080519_qiime2_tutorial    
 
 ## Data description
 
@@ -110,12 +110,12 @@ It's assumed that the input is raw paired-end MiSeq data in demultiplexed FASTQ 
 
 mkdir raw_data
 
-**Forward reads** 
-wget -O "raw_data/forward.fastq.gz" "https://data.qiime2.org/2019.1/tutorials/atacama-soils/10p/forward.fastq.gz"
-**Reverse reads** 
-wget -O "raw_data/reverse.fastq.gz" "https://data.qiime2.org/2019.1/tutorials/atacama-soils/10p/reverse.fastq.gz"
-**Barcodes**  
-wget -O "raw_data/barcodes.fastq.gz" "https://data.qiime2.org/2019.1/tutorials/atacama-soils/10p/barcodes.fastq.gz"
+**Forward reads**   
+wget -O "raw_data/forward.fastq.gz" "https://data.qiime2.org/2019.1/tutorials/atacama-soils/10p/forward.fastq.gz"   
+**Reverse reads**      
+wget -O "raw_data/reverse.fastq.gz" "https://data.qiime2.org/2019.1/tutorials/atacama-soils/10p/reverse.fastq.gz"     
+**Barcodes**     
+wget -O "raw_data/barcodes.fastq.gz" "https://data.qiime2.org/2019.1/tutorials/atacama-soils/10p/barcodes.fastq.gz"      
 
 1. First steps
 
@@ -285,7 +285,7 @@ qiime diversity alpha-group-significance --i-alpha-diversity diversity/shannon_v
                                          --o-visualization diversity/shannon_compare_groups.qzv
 
 
-9. Exporting the final abundance, profile and sequence files
+9. Exporting the final abundance, and sequence files
 
 Lastly, to get the BIOM file (with associated taxonomy), and FASTA file (one per ASV) for your dataset to plug into other programs you can use the commands below. Note that there are a couple of file manipulations included here since the conversion scripts expect certain slightly different headers than those produced by QIIME2 by default:
 
@@ -293,7 +293,7 @@ Lastly, to get the BIOM file (with associated taxonomy), and FASTA file (one per
 qiime tools export --input-path deblur_output/rep_seqs_filt.qza --output-path deblur_output_exported
 
 # For BIOM w/taxonomy:
-sed -i -e '1 s/Feature/#Feature/' -e '1 s/Taxon/taxonomy/' taxa/taxonomy.tsv
-qiime tools export --input-path deblur_output/deblur_table_filt.qza --output-path deblur_output_exported
-biom add-metadata -i deblur_output_exported/feature-table.biom -o deblur_output_exported/feature-table_w_tax.biom --observation-metadata-fp taxa/taxonomy.tsv --sc-separated taxonomy
-biom convert -i deblur_output_exported/feature-table_w_tax.biom -o deblur_output_exported/feature-table_w_tax.txt --to-tsv --header-key taxonomy
+sed -i -e '1 s/Feature/#Feature/' -e '1 s/Taxon/taxonomy/' taxa/taxonomy.tsv       
+qiime tools export --input-path deblur_output/deblur_table_filt.qza --output-path deblur_output_exported    
+biom add-metadata -i deblur_output_exported/feature-table.biom -o deblur_output_exported/feature-table_w_tax.biom --observation-metadata-fp taxa/taxonomy.tsv --sc-separated taxonomy    
+biom convert -i deblur_output_exported/feature-table_w_tax.biom -o deblur_output_exported/feature-table_w_tax.txt --to-tsv --header-key taxonomy     
