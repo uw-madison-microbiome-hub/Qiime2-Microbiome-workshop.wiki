@@ -21,10 +21,10 @@ Other options for every OS including windows OS is
 We will remotely connect to the BRC Linux computer named `sumo` for these exercises.
 
 ### Connect from a Mac
-Open a Terminal (if you are not sure where that is simply search for the word Terminal with “Spotlight” tool i.e. the top right magnifying glass icon)
-Within the Terminal, type the following command adapted with your own studentxx account (shown here for student01): ssh -Y student01@sumo.biotech.wisc.edu
-The -Y option allows passing of any graphics from the BRC Linux computer. The XQartz program should be installed for this to work (See https://www.xquartz.org)
-sumo is the name of the computer.
+Open a Terminal (if you are not sure where that is simply search for the word Terminal with “Spotlight” tool i.e. the top right magnifying glass icon)   
+Within the Terminal, type the following command adapted with your own studentxx account (shown here for student01): ssh -Y student01@sumo.biotech.wisc.edu    
+The -Y option allows passing of any graphics from the BRC Linux computer. The XQartz program should be installed for this to work (See https://www.xquartz.org)    
+sumo is the name of the computer.     
 
 ### Connect from a Windows PC
 There are 2 ways to connect to a remote computer:
@@ -38,15 +38,15 @@ The -Y option allows passing of any graphics from the BRC Linux computer.
 
 ### GUI method connection
 
-Start MobaXterm
-In the QuickConnect text box (upper left), enter the name of the computer you want to connect to: e.g. @sumo.biotech.wisc.edu
-Press the Return button
-In the next window, click on the SSH icon (upper left). Click OK
-At the “Login:” prompt that appears within the main window, enter the username provided e.g. student01
-Enter the password provided (Note: nothing gets printed)
-You may be asked if you want to save the password. Click NO
-You should now be logged in the remote computer on the main window.
-Pasting in MobaXterm
+Start MobaXterm     
+In the QuickConnect text box (upper left), enter the name of the computer you want to connect to: e.g. @sumo.biotech.wisc.edu      
+Press the Return button     
+In the next window, click on the SSH icon (upper left). Click OK    
+At the “Login:” prompt that appears within the main window, enter the username provided e.g. student01   
+Enter the password provided (Note: nothing gets printed)    
+You may be asked if you want to save the password. Click NO   
+You should now be logged in the remote computer on the main window.    
+Pasting in MobaXterm    
 
 By default, the pasting utility in MobaXterm is Shift+Insert. You can change this by going into the “Settings” pulldown menu and opening “Keyboard Shortcuts”. Find “Paste” and use the “Edit keyboard shortcut” pulldown to select “Ctrl + V” to make it normal.
 
@@ -284,21 +284,10 @@ qiime diversity alpha-group-significance --i-alpha-diversity diversity/shannon_v
                                          --m-metadata-file metadata.txt \
                                          --o-visualization diversity/shannon_compare_groups.qzv
 
-8. Identifying deferentially abundant features with ANCOM
 
-ANCOM is one method to test for difference in the relative abundance of features between sample groupings. It is a compositional approach that makes no assumptions about feature distributions. However, it requires that all features have non-zero abundances so a pseudocount of 1 first needs to be added:
-
-qiime composition add-pseudocount --i-table deblur_output/deblur_table_filt.qza \
-                                  --o-composition-table deblur_output/deblur_table_filt_pseudocount.qza
-Then ANCOM can be run with this command; note that CATEGORY is a placeholder for the text label of your category of interest from the metadata file:
-
-qiime composition ancom --i-table deblur_output/deblur_table_filt_pseudocount.qza \
-                        --m-metadata-file metadata.txt \
-                        --m-metadata-column CATEGORY \
-                        --output-dir ancom_output
 9. Exporting the final abundance, profile and sequence files
 
-Lastly, to get the BIOM file (with associated taxonomy), the STAMP profile file (.spf) and FASTA file (one per ASV) for your dataset to plug into other programs you can use the commands below. Note that there are a couple of file manipulations included here since the conversion scripts expect certain slightly different headers than those produced by QIIME2 by default and certain SILVA taxonomy labeling problems need to be fixed for STAMP:
+Lastly, to get the BIOM file (with associated taxonomy), and FASTA file (one per ASV) for your dataset to plug into other programs you can use the commands below. Note that there are a couple of file manipulations included here since the conversion scripts expect certain slightly different headers than those produced by QIIME2 by default:
 
 # For FASTA:
 qiime tools export --input-path deblur_output/rep_seqs_filt.qza --output-path deblur_output_exported
@@ -308,8 +297,3 @@ sed -i -e '1 s/Feature/#Feature/' -e '1 s/Taxon/taxonomy/' taxa/taxonomy.tsv
 qiime tools export --input-path deblur_output/deblur_table_filt.qza --output-path deblur_output_exported
 biom add-metadata -i deblur_output_exported/feature-table.biom -o deblur_output_exported/feature-table_w_tax.biom --observation-metadata-fp taxa/taxonomy.tsv --sc-separated taxonomy
 biom convert -i deblur_output_exported/feature-table_w_tax.biom -o deblur_output_exported/feature-table_w_tax.txt --to-tsv --header-key taxonomy
-
-# For STAMP profile:
-source deactivate
-biom_to_stamp.py -m taxonomy deblur_output_exported/feature-table_w_tax.biom > deblur_output_exported/feature-table_w_tax.spf
-fix_spf.py -i deblur_output_exported/feature-table_w_tax.spf -o deblur_output_exported/feature-table_w_tax_final.spf
