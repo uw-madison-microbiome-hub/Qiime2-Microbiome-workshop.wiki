@@ -162,6 +162,9 @@ qiime demux emp-paired --m-barcodes-file sample-metadata.tsv --m-barcodes-column
 qiime demux summarize --i-data demux.qza --o-visualization demux.qzv
 ```
    
+qiime tools export --input-path demux.qza --output-path demux
+qiime tools import --type 'SampleData[PairedEndSequencesWithQuality]' --input-path demux/ --input-format CasavaOneEightSingleLanePerSampleDirFmt --output-path demux-paired-end.qza
+
 It's assumed that the input is raw paired-end MiSeq data in demultiplexed FASTQ format located within a folder called raw_data. The filenames are expected to look like this: 105CHE6WT_S325_L001_R1_001.fastq.gz, where each field separated by an _ character corresponds to: (1) the sample name, (2) the sample# on the run, (3) the lane number, (4) the read number (R1 = forward, R2 = reverse), and (5) the set number. You may need to re-name your files to match this format; however, QIIME2 accepts many different input formats so the format and naming scheme you're using may also be supported.
 
 
