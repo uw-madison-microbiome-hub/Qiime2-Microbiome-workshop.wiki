@@ -21,32 +21,35 @@ Other options for every OS including windows OS is
 We will remotely connect to the BRC Linux computer named `sumo` for these exercises.
 
 ### Connect from a Mac
-Open a Terminal (if you are not sure where that is simply search for the word Terminal with “Spotlight” tool i.e. the top right magnifying glass icon)   
-Within the Terminal, type the following command adapted with your own studentxx account (shown here for student01): ssh -Y student01@sumo.biotech.wisc.edu    
+Open a Terminal (if you are not sure where that is simply search for the word Terminal with “Spotlight” tool i.e. the top right magnifying glass icon)  
+   
+Within the Terminal, type the following command adapted with your own studentxx account (shown here for student01): `ssh -Y student01@sumo.biotech.wisc.edu`  
+     
 The -Y option allows passing of any graphics from the BRC Linux computer. The XQartz program should be installed for this to work (See https://www.xquartz.org)    
 sumo is the name of the computer.     
 
 ### Connect from a Windows PC
+  
 There are 2 ways to connect to a remote computer:
 
 ### Standard connection
 
 Start MobaXterm
-In the main window, type the ssh command containing your username and the computer name.   
-For example for student01, you would write: `ssh -Y student01@sumo.biotech.wisc.edu`      
-The -Y option allows passing of any graphics from the BRC Linux computer.
+* In the main window, type the ssh command containing your username and the computer name.   
+* For example for student01, you would write: `ssh -Y student01@sumo.biotech.wisc.edu`      
+* The -Y option allows passing of any graphics from the BRC Linux computer.
 
 ### GUI method connection
 
-Start MobaXterm     
-In the QuickConnect text box (upper left), enter the name of the computer you want to connect to: e.g. @sumo.biotech.wisc.edu      
-Press the Return button     
-In the next window, click on the SSH icon (upper left). Click OK    
-At the “Login:” prompt that appears within the main window, enter the username provided e.g. student01   
-Enter the password provided (Note: nothing gets printed)    
-You may be asked if you want to save the password. Click NO   
-You should now be logged in the remote computer on the main window.    
-Pasting in MobaXterm    
+* Start MobaXterm     
+* In the QuickConnect text box (upper left), enter the name of the computer you want to connect to: e.g. @sumo.biotech.wisc.edu      
+* Press the Return button     
+* In the next window, click on the SSH icon (upper left). Click OK    
+* At the “Login:” prompt that appears within the main window, enter the username provided e.g. student01   
+* Enter the password provided (Note: nothing gets printed)    
+* You may be asked if you want to save the password. Click NO   
+* You should now be logged in the remote computer on the main window.    
+* Pasting in MobaXterm    
 
 By default, the pasting utility in MobaXterm is Shift+Insert. You can change this by going into the “Settings” pulldown menu and opening “Keyboard Shortcuts”. Find “Paste” and use the “Edit keyboard shortcut” pulldown to select “Ctrl + V” to make it normal.
 
@@ -57,15 +60,17 @@ Once you have connected to the sumo computer, you “**land**” within your “
 /home/BIOTECH/student01
 ```
 
-If at any point you get lost within the labyrinth of directories, simply type cd to come back.
+If at any point you get lost within the labyrinth of directories, simply type `cd` to come back.
 
-If you would like to back up by a single directory, type cd ..
+If you would like to back up by a single directory, type `cd ..`
 
-To know where your terminal is “looking” at any moment, you can invoke the print working directory command: pwd
+To know where your terminal is “looking” at any moment, you can invoke the print working directory command: `pwd`
 
 ## $ prompt
 
-The $ in the `Terminal` is simply a way for the computer to notify you that it is ready to receive typed commands. ** Note: The $ is not typed when issuing commands. It is already there.**
+The $ in the `Terminal` is simply a way for the computer to notify you that it is ready to receive typed commands.    
+
+**Note: The $ is not typed when issuing commands. It is already there.**
 
 For example, `student01` would see the following `Terminal` prompt:
 ```
@@ -73,59 +78,68 @@ For example, `student01` would see the following `Terminal` prompt:
 ```
 
 ## Project folder: Stay organized
-It is a general good practice to create a project folder or working directory in order to separate files from various projects. We will use the name 080519_qiime2_tutorial. Therefore, our first task is to create this directory within the most logical place: our “Home” directory.
+It is a general good practice to create a project folder or working directory in order to separate files from various projects. We will use the name **080519_qiime2_tutorial**. Therefore, our first task is to create this directory within the most logical place: our “Home” directory.
 
 First we can verify that we are indeed within the “Home” directory with the print working directory command pwd.
 
+```
 $ pwd    
-$ /home/BIOTECH/student01    
+$ /home/BIOTECH/student01 
+```
+   
 Then, we create the directory with mkdir
 
 Create a project folder
 
-$ mkdir 080519_qiime2_tutorial    
+`$ mkdir 080519_qiime2_tutorial`   
 We can verify that this directory exists by checking the content of our “Home” directory with the list command ls
 
-$ ls      
-080519_qiime2_tutorial     
+```
+$ ls     
+080519_qiime2_tutorial   
+```
+  
 Next, move into your  080519_qiime2_tutorial folder. This will be done with the change directory command cd into  080519_qiime2_tutorial:
 
 Change directory
 
-$ cd 080519_qiime2_tutorial.    
+`$ cd 080519_qiime2_tutorial`    
 We can check that this worked with the command print working directory pwd. For student01, this would look like:
 
+```
 $ pwd    
 $ /home/BIOTECH/student01/080519_qiime2_tutorial    
+```
 
 ## Data description
 
 In this tutorial you’ll use QIIME 2 to perform an analysis of soil samples from the Atacama Desert in northern Chile. The Atacama Desert is one of the most arid locations on Earth, with some areas receiving less than a millimeter of rain per decade. Despite this extreme aridity, there are microbes living in the soil. The soil microbiomes profiled in this study follow two east-west transects, Baquedano and Yungay, across which average soil relative humidity is positively correlated with elevation (higher elevations are less arid and thus have higher average soil relative humidity). Along these transects, pits were dug at each site and soil samples were collected from three depths in each pit.
-```
->The data used in this tutorial is presented in: Significant Impacts of Increasing Aridity on the Arid Soil Microbiome. Julia W. Neilson, Katy Califf, Cesar Cardona, Audrey Copeland, Will van Treuren, Karen L. Josephson, Rob Knight, Jack A. Gilbert, Jay Quade, J. Gregory Caporaso, and Raina M. Maier. mSystems May 2017, 2 (3) e00195-16; DOI: 10.1128/mSystems.00195-16.
-```
-It's assumed that the input is raw paired-end MiSeq data in demultiplexed FASTQ format located within a folder called raw_data. The filenames are expected to look like this: 105CHE6WT_S325_L001_R1_001.fastq.gz, where each field separated by an _ character corresponds to: (1) the sample name, (2) the sample# on the run, (3) the lane number, (4) the read number (R1 = forward, R2 = reverse), and (5) the set number. You may need to re-name your files to match this format; however, QIIME2 accepts many different input formats so the format and naming scheme you're using may also be supported.
+  
 
+>The data used in this tutorial is presented in: Significant Impacts of Increasing Aridity on the Arid Soil Microbiome. Julia W. Neilson, Katy Califf, Cesar Cardona, Audrey Copeland, Will van Treuren, Karen L. Josephson, Rob Knight, Jack A. Gilbert, Jay Quade, J. Gregory Caporaso, and Raina M. Maier. mSystems May 2017, 2 (3) e00195-16; DOI: 10.1128/mSystems.00195-16.
+  
 ### Downloading data
 
-mkdir raw_data
+`mkdir raw_data`
 
 **Forward reads**   
-wget -O "raw_data/forward.fastq.gz" "https://data.qiime2.org/2019.1/tutorials/atacama-soils/10p/forward.fastq.gz"   
+`wget -O "raw_data/forward.fastq.gz" "https://data.qiime2.org/2019.1/tutorials/atacama-soils/10p/forward.fastq.gz"`   
 **Reverse reads**      
-wget -O "raw_data/reverse.fastq.gz" "https://data.qiime2.org/2019.1/tutorials/atacama-soils/10p/reverse.fastq.gz"     
+`wget -O "raw_data/reverse.fastq.gz" "https://data.qiime2.org/2019.1/tutorials/atacama-soils/10p/reverse.fastq.gz"`     
 **Barcodes**     
-wget -O "raw_data/barcodes.fastq.gz" "https://data.qiime2.org/2019.1/tutorials/atacama-soils/10p/barcodes.fastq.gz"      
+`wget -O "raw_data/barcodes.fastq.gz" "https://data.qiime2.org/2019.1/tutorials/atacama-soils/10p/barcodes.fastq.gz"`      
 
-1. First steps
+## 1. First steps
 
-1.1 Format metadata file
+### 1.1 Format metadata file
 
 You can format the metadata file in a spreadsheet and validate the format using a google spreadsheet plugin 'Keemei' as described on the QIIME2 website. The only required column is the sample id column, which should be first. All other columns should correspond to sample metadata. Below, we use the default filename of metadata.txt.
 
+```
 wget -O "sample-metadata.tsv" "https://data.qiime2.org/2019.1/tutorials/atacama-soils/sample_metadata.tsv"
-
-1.2 Activate conda environment
+```
+  
+### 1.2 Activate conda environment
 
 You should run this workflow in a conda environment, which makes sure the correct version of the Python packages required by QIIME2 are being used. You can activate this conda environment with this command:
 
@@ -136,22 +150,24 @@ source activate qiime2-2019.1
 ## Paired-end read analysis commands
 To analyze these data, the sequences that you just downloaded must first be imported into an artifact of type EMPPairedEndSequences.
 
-
+```
 qiime tools import --type EMPPairedEndSequences --input-path raw_data --output-path paired-end-sequences.qza
+```
 
 You next can demultiplex the sequence reads. This requires the sample metadata file, and you must indicate which column in that file contains the per-sample barcodes. In this case, that column name is BarcodeSequence. In this data set, the barcode reads are the reverse complement of those included in the sample metadata file, so we additionally include the --p-rev-comp-mapping-barcodes parameter. After demultiplexing, we can generate and view a summary of how many sequences were obtained per sample.
 
-
+```
 qiime demux emp-paired --m-barcodes-file sample-metadata.tsv --m-barcodes-column BarcodeSequence --i-seqs emp-paired-end-sequences.qza --o-per-sample-sequences demux.qza --p-rev-comp-mapping-barcodes
 
 qiime demux summarize --i-data demux.qza --o-visualization demux.qzv
+```
+   
+It's assumed that the input is raw paired-end MiSeq data in demultiplexed FASTQ format located within a folder called raw_data. The filenames are expected to look like this: 105CHE6WT_S325_L001_R1_001.fastq.gz, where each field separated by an _ character corresponds to: (1) the sample name, (2) the sample# on the run, (3) the lane number, (4) the read number (R1 = forward, R2 = reverse), and (5) the set number. You may need to re-name your files to match this format; however, QIIME2 accepts many different input formats so the format and naming scheme you're using may also be supported.
 
 
-2B. Running DADA2 workflow :
+3. Running DADA2 workflow :
 
-Running the DADA2 pipeline is more straight-forward than the above, but is slower.
 
-2B.1 Running DADA2
 
 qiime dada2 denoise-paired --i-demultiplexed-seqs reads_qza/reads_trimmed.qza --p-trunc-len-f 270 --p-trunc-len-r 210 --p-max-ee 3 --p-n-threads 4 --output-dir dada2_output
 
