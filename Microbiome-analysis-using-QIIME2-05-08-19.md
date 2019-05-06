@@ -420,13 +420,13 @@ qiime diversity beta-group-significance \
 
 Lastly, to get the BIOM file (with associated taxonomy), and FASTA file (one per ASV) for your dataset to plug into other programs you can use the commands below. Note that there are a couple of file manipulations included here since the conversion scripts expect certain slightly different headers than those produced by QIIME2 by default:
 
-### For FASTA:
+### 9.1 For FASTA:
 
 ```
 qiime tools export --input-path deblur_output/rep_seqs_filt.qza --output-path deblur_output_exported
 ```
 
-### For BIOM w/taxonomy:
+### 9.2 For BIOM w/taxonomy:
 
 ```
 sed -i -e '1 s/Feature/#Feature/' -e '1 s/Taxon/taxonomy/' taxa/taxonomy.tsv                
@@ -438,7 +438,7 @@ biom add-metadata -i deblur_output_exported/feature-table.biom -o deblur_output_
 biom convert -i deblur_output_exported/feature-table_w_tax.biom -o deblur_output_exported/feature-table_w_tax.txt --to-tsv --header-key taxonomy           
 ```
 
-### Relative abundance at different levels
+### 9.3 Relative abundance at different levels
 
 Instead of $levels use either 1,2,3,4,5,6,7 for different taxonomic levels
 
@@ -450,4 +450,26 @@ qiime feature-table relative-frequency --i-table phyla-table_L$levels.qza --o-re
 qiime tools export --input-path rel-phyla-table_L$levels.qza --output-path rel-table_L$levels      
     
 biom convert -i rel-table_L$levels/feature-table.biom -o rel-table_L$levels/rel-phyla-table_L$levels.tsv --to-tsv        
+```
+
+## Differential abundance testing
+ANCOM can be applied to identify features that are differentially abundant (i.e. present in different abundances) across sample groups. As with any bioinformatics method, you should be aware of the assumptions and limitations of ANCOM before using it. 
+
+```
+mkdir ancom
+```
+
+We’ll start by creating a feature table that contains only the Site name - BAQ2420.
+
+```
+qiime feature-table filter-samples --i-table filtered/table.qza --m-metadata-file sample-metadata.tsv --p-where "SiteName='BAQ2420'" --o-filtered-table ancom/BAQ2420-table.qza
+
+
+qiime composition add-pseudocount --i-table ancom/BAQ2420-table.qza --o-composition-table ancom/comp-BAQ2420-table.qza
+```
+
+We can then run ANCOM on the `Description` column to determine what features differ in abundance across the Site name - BAQ2420   
+
+```
+qiime composition ancom --i-table ancom/comp-BAQ2420-table.qza --m-metadata-file sample-metadata.tsv --m-metadata-column Description --o-visualization ancom/ancom-Description.qzv
 ```
