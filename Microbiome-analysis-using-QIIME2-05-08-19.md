@@ -365,15 +365,21 @@ qiime diversity alpha-group-significance --i-alpha-diversity diversity/shannon_v
                                          --o-visualization diversity/shannon_compare_groups.qzv
 ```
 
-9. Exporting the final abundance, and sequence files
+## 9 Exporting the final abundance, and sequence files
 
 Lastly, to get the BIOM file (with associated taxonomy), and FASTA file (one per ASV) for your dataset to plug into other programs you can use the commands below. Note that there are a couple of file manipulations included here since the conversion scripts expect certain slightly different headers than those produced by QIIME2 by default:
 
-# For FASTA:
-qiime tools export --input-path deblur_output/rep_seqs_filt.qza --output-path deblur_output_exported
+### For FASTA:
 
-# For BIOM w/taxonomy:
-sed -i -e '1 s/Feature/#Feature/' -e '1 s/Taxon/taxonomy/' taxa/taxonomy.tsv       
-qiime tools export --input-path deblur_output/deblur_table_filt.qza --output-path deblur_output_exported    
-biom add-metadata -i deblur_output_exported/feature-table.biom -o deblur_output_exported/feature-table_w_tax.biom --observation-metadata-fp taxa/taxonomy.tsv --sc-separated taxonomy    
-biom convert -i deblur_output_exported/feature-table_w_tax.biom -o deblur_output_exported/feature-table_w_tax.txt --to-tsv --header-key taxonomy     
+```
+qiime tools export --input-path deblur_output/rep_seqs_filt.qza --output-path deblur_output_exported
+```
+
+### For BIOM w/taxonomy:
+
+```
+sed -i -e '1 s/Feature/#Feature/' -e '1 s/Taxon/taxonomy/' taxa/taxonomy.tsv                
+qiime tools export --input-path deblur_output/deblur_table_filt.qza --output-path deblur_output_exported       
+biom add-metadata -i deblur_output_exported/feature-table.biom -o deblur_output_exported/feature-table_w_tax.biom --observation-metadata-fp taxa/taxonomy.tsv --sc-separated taxonomy         
+biom convert -i deblur_output_exported/feature-table_w_tax.biom -o deblur_output_exported/feature-table_w_tax.txt --to-tsv --header-key taxonomy           
+```
