@@ -275,71 +275,95 @@ qiime phylogeny midpoint-root --i-tree phylogeny/rep_seqs_filt_aligned_masked_tr
                               --o-rooted-tree phylogeny/rep_seqs_filt_aligned_masked_tree_rooted.qza
 ```
 
-5. Generate rarefaction curves
+The ASV/OTU phylogeny tree can be found in the phylogeny folder in the file rep_seqs_filt_aligned_masked_tree_rooted.qza and can be directly uploaded into [iTOL website](https://itol.embl.de) to visualize the tree
 
-A key quality control step is to plot rarefaction curves for all of your samples to determine if you performed sufficient sequencing. The below command will generate these plots (X is a placeholder for the maximum depth in your dataset, which you can determine by running the summarize command above).
+## 6. Generate rarefaction curves
 
+A key quality control step is to plot rarefaction curves for all of your samples to determine if you performed sufficient sequencing. The below command will generate these plots (X is a placeholder for the maximum depth in your dataset).
+
+```
 qiime diversity alpha-rarefaction --i-table dada2_output/filtered/dada2_table_filt.qza \
                                   --p-max-depth X \
                                   --p-steps 20 \
                                   --i-phylogeny phylogeny/rep_seqs_filt_aligned_masked_tree_rooted.qza \
                                   --m-metadata-file metadata.txt \
                                   --o-visualization rarefaction_curves.qzv
+```
+
 For some reason, the QIIME2 default in the above curves with the metadata file (which you can see in the visualization) is to not give you the option of seeing each sample's rarefaction curve individually (even though this is the default later on in stacked barplots!), only the "grouped" curves by each metadata type. As it can be quite important in data QC to see if you have inconsistent samples, we need to rerun the above command, but this time omitting the metadata file (use the same X for the maximum depth, as above).
 
+```
 qiime diversity alpha-rarefaction --i-table dada2_output/filtered/deblur_table_filt.qza \
                                   --p-max-depth X \
                                   --p-steps 20 \
                                   --i-phylogeny phylogeny/rep_seqs_filt_aligned_masked_tree_rooted.qza \
                                   --o-visualization rarefaction_curves_eachsample.qzv
-6. Assign taxonomy
+```
+
+## 7. Assign taxonomy
 
 You can assign taxonomy to your ASVs using a Naive-Bayes approach implemented in the scikit learn Python library and the SILVA database. Note that we have trained classifiers, but you will need to generate your own if your region of interest isn't there. 
 
-
+```
 qiime feature-classifier classify-sklearn --i-reads deblur_output/rep_seqs_filt.qza \
                                           --i-classifier /home/shared/taxa_classifiers/classifier_silva_132_99_16S_V6.V8_B969F_BA1406R.qza \
                                           --p-n-jobs 4 \
                                           --output-dir taxa  
+```
+
 As with all QZA files, you can export the output file to take a look at the classifications and confidence scores:
 
+```
 qiime tools export --input-path taxa/classification.qza --output-path taxa
+```
+
 A more useful output is the interactive stacked bar-charts of the taxonomic abundances across samples, which can be output with this command:
 
+```
 qiime taxa barplot --i-table deblur_output/deblur_table_filt.qza \
                    --i-taxonomy taxa/classification.qza \
                    --m-metadata-file metadata.txt \
                    --o-visualization taxa/taxa_barplot.qzv
+```
+
 Now the QIIME2 default in the above barplots is to plot each sample individually (opposite of what it was for the rarefaction curves!). However, in the visualizer you can label the samples according to their metadata types, but the plots are not summed together according to their metadata (as we could do in QIIME1 using the summarize_taxa_through_plots.py script), so we have to rerun the above command after running a new command first to group the samples by metadata - this creates a new feature table (you have to do this for each metadata category) which becomes the new input for the above same taxa barplot command (again, run each time for each metadata category). Note that CATEGORY here below is a placeholder for the text label of your category of interest from the metadata file.
 
+```
 qiime feature-table group --i-table deblur_output/deblur_table_filt.qza \
                           --p-axis sample \
                           --p-mode sum \
                           --m-metadata-file metadata.txt \
                           --m-metadata-column CATEGORY \
                           --o-grouped-table deblur_output/deblur_table_filt_CATEGORY.qza
+```
 
+```
 qiime taxa barplot --i-table deblur_output/deblur_table_filt_CATEGORY.qza \
                    --i-taxonomy taxa/classification.qza \
                    --m-metadata-file metadata.txt \
                    --o-visualization taxa/taxa_barplot_CATEGORY.qzv
+```
 
-7. Calculating diversity metrics and generating ordination plots
+## 8. Calculating diversity metrics and generating ordination plots
 
 Common alpha and beta-diversity metrics can be calculated with a single command in QIIME2. In addition, ordination plots (such as PCoA plots for weighted UniFrac distances) will be generated automatically as well. This command will also rarefy all samples to the sample sequencing depth before calculating these metrics (X is a placeholder for the lowest reasonable sample depth; samples with depth below this cut-off will be excluded).
 
+```
 qiime diversity core-metrics-phylogenetic --i-table deblur_output/deblur_table_filt.qza \
                                           --i-phylogeny tree_out/rep_seqs_filt_aligned_masked_tree_rooted.qza \
                                           --p-sampling-depth X \
                                           --m-metadata-file metadata.txt \
                                           --p-n-jobs 4 \
                                           --output-dir diversity
+```
+
 You can then produce an alpha-diversity Shannon metric boxplot comparing the different categories in your metadata file using the following command (note that all the individual Shannon values for each sample are inside the shannon_vector.qza input file, if you wish to see them, and QIIME2 has many different metrics if you wish to use them).
 
+```
 qiime diversity alpha-group-significance --i-alpha-diversity diversity/shannon_vector.qza \
                                          --m-metadata-file metadata.txt \
                                          --o-visualization diversity/shannon_compare_groups.qzv
-
+```
 
 9. Exporting the final abundance, and sequence files
 
