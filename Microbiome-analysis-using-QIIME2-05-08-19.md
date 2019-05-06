@@ -397,3 +397,17 @@ biom add-metadata -i deblur_output_exported/feature-table.biom -o deblur_output_
 
 biom convert -i deblur_output_exported/feature-table_w_tax.biom -o deblur_output_exported/feature-table_w_tax.txt --to-tsv --header-key taxonomy           
 ```
+
+### Relative abundance at different levels
+
+Instead of $levels use either 1,2,3,4,5,6,7 for different taxonomic levels
+
+```
+qiime taxa collapse --i-table filtered/table_filt.qza --i-taxonomy ../training-feature-classifiers/taxonomy.qza --p-level $levels --o-collapsed-table phyla-table_L$levels.qza     
+
+qiime feature-table relative-frequency --i-table phyla-table_L$levels.qza --o-relative-frequency-table rel-phyla-table_L$levels.qza
+      
+qiime tools export --input-path rel-phyla-table_L$levels.qza --output-path rel-table_L$levels      
+    
+biom convert -i rel-table_L$levels/feature-table.biom -o rel-table_L$levels/rel-phyla-table_L$levels.tsv --to-tsv        
+```
