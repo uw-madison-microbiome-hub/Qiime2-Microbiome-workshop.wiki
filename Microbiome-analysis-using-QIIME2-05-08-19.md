@@ -365,6 +365,17 @@ qiime diversity alpha-group-significance --i-alpha-diversity diversity/shannon_v
                                          --o-visualization diversity/shannon_compare_groups.qzv
 ```
 
+Next we’ll analyze sample composition in the context of categorical metadata using PERMANOVA using the `beta-group-significance` command. The following commands will test whether distances between samples within a group, are more similar to each other than they are to samples from the other groups. If you call this command with the -`-p-pairwise parameter`, as we’ll do here, it will also perform pairwise tests that will allow you to determine which specific pairs of groups (e.g., tongue and gut) differ from one another. 
+
+```
+qiime diversity beta-group-significance \
+  --i-distance-matrix core-metrics-results/unweighted_unifrac_distance_matrix.qza \
+  --m-metadata-file sample-metadata.tsv \
+  --m-metadata-column BodySite \
+  --o-visualization core-metrics-results/unweighted-unifrac-body-site-significance.qzv \
+  --p-pairwise
+```
+
 ## 9 Exporting the final abundance, and sequence files
 
 Lastly, to get the BIOM file (with associated taxonomy), and FASTA file (one per ASV) for your dataset to plug into other programs you can use the commands below. Note that there are a couple of file manipulations included here since the conversion scripts expect certain slightly different headers than those produced by QIIME2 by default:
