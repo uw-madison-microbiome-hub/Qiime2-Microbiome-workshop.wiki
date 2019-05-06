@@ -53,6 +53,17 @@ Start MobaXterm
 
 By default, the pasting utility in MobaXterm is Shift+Insert. You can change this by going into the “Settings” pulldown menu and opening “Keyboard Shortcuts”. Find “Paste” and use the “Edit keyboard shortcut” pulldown to select “Ctrl + V” to make it normal.
 
+## $ prompt
+
+The $ in the `Terminal` is simply a way for the computer to notify you that it is ready to receive typed commands.    
+
+**Note: The $ is not typed when issuing commands. It is already there.**
+
+For example, `student01` would see the following `Terminal` prompt:
+```
+[student01@sumo ~]$
+```
+
 ## Home directory
 Once you have connected to the sumo computer, you “**land**” within your “**Home**” directory. For `student01`, this would be:
 
@@ -66,16 +77,6 @@ If you would like to back up by a single directory, type `cd ..`
 
 To know where your terminal is “looking” at any moment, you can invoke the print working directory command: `pwd`
 
-## $ prompt
-
-The $ in the `Terminal` is simply a way for the computer to notify you that it is ready to receive typed commands.    
-
-**Note: The $ is not typed when issuing commands. It is already there.**
-
-For example, `student01` would see the following `Terminal` prompt:
-```
-[student01@sumo ~]$
-```
 
 ## Project folder: Stay organized
 It is a general good practice to create a project folder or working directory in order to separate files from various projects. We will use the name **080519_qiime2_tutorial**. Therefore, our first task is to create this directory within the most logical place: our “Home” directory.
