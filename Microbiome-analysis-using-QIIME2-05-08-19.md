@@ -208,10 +208,20 @@ mkdir Analysis
 qiime dada2 denoise-paired --i-demultiplexed-seqs demux/demux-paired-end.qza --p-trim-left-f 13 --p-trim-left-r 13 --p-trunc-len-f 150 --p-trunc-len-r 150 --p-n-threads 2 --o-table Analysis/table.qza --o-representative-sequences Analysis/rep-seqs.qza --o-denoising-stats Analysis/denoising-stats.qza
 ```
 
-### Visualizing Denoise stats
+### 3.1 Visualizing Denoise stats
 
+```
 qiime metadata tabulate --m-input-file Analysis/denoising-stats.qza --o-visualization Analysis/denoising-stats.qzv
+```
 
+### Optional
+Generate qzv files for table and representative sequences
+
+```
+qiime feature-table summarize --i-table Analysis/table.qza --o-visualization Analysis/table.qzv --m-sample-metadata-file sample-metadata.tsv            
+
+qiime feature-table tabulate-seqs --i-data Analysis/rep-seqs.qza --o-visualization Analysis/rep-seqs.qzv
+```
 
 ### 3.2 Convert stats QZA to TSV
 
