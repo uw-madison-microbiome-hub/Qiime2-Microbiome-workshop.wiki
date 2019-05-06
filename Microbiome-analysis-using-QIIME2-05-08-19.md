@@ -161,16 +161,22 @@ qiime demux emp-paired --m-barcodes-file sample-metadata.tsv --m-barcodes-column
 
 qiime demux summarize --i-data demux.qza --o-visualization demux.qzv
 ```
-   
-qiime tools export --input-path demux.qza --output-path demux
-qiime tools import --type 'SampleData[PairedEndSequencesWithQuality]' --input-path demux/ --input-format CasavaOneEightSingleLanePerSampleDirFmt --output-path demux-paired-end.qza
 
+### Importing already demultiplexed data
+   
 It's assumed that the input is raw paired-end MiSeq data in demultiplexed FASTQ format located within a folder called raw_data. The filenames are expected to look like this: 105CHE6WT_S325_L001_R1_001.fastq.gz, where each field separated by an _ character corresponds to: (1) the sample name, (2) the sample# on the run, (3) the lane number, (4) the read number (R1 = forward, R2 = reverse), and (5) the set number. You may need to re-name your files to match this format; however, QIIME2 accepts many different input formats so the format and naming scheme you're using may also be supported.
 
+```
+qiime tools export --input-path demux.qza --output-path demux    
+
+qiime tools import --type 'SampleData[PairedEndSequencesWithQuality]' --input-path demux/ --input-format CasavaOneEightSingleLanePerSampleDirFmt --output-path demux-paired-end.qza    
+
+qiime demux summarize --i-data demux-paired-end.qza --o-visualization demux-paired-end.qzv
+```
 
 3. Running DADA2 workflow :
 
-
+DADA2 is a pipeline for detecting and correcting (where possible) Illumina amplicon sequence data. This quality control process will additionally filter any phiX reads (commonly present in marker gene Illumina sequence data) that are identified in the sequencing data, and will filter chimeric sequences.
 
 qiime dada2 denoise-paired --i-demultiplexed-seqs reads_qza/reads_trimmed.qza --p-trunc-len-f 270 --p-trunc-len-r 210 --p-max-ee 3 --p-n-threads 4 --output-dir dada2_output
 
