@@ -453,3 +453,33 @@ We can then run ANCOM on the `Description` column to determine what features dif
 ```
 qiime composition ancom --i-table Analysis/ancom/comp-BAQ2420-table.qza --m-metadata-file sample-metadata.tsv --m-metadata-column Description --o-visualization Analysis/ancom/ancom-Description.qzv
 ```
+
+## classifiers
+
+We can use a random forest classifier directly within QIIME via the qiime sample-classifier tool.
+
+qiime sample-classifier classify-samples \
+  --i-table Analysis_filtered/table_filt.qza \
+  --m-metadata-file sample-metadata.tsv \
+  --m-metadata-column TransectName \
+  --p-optimize-feature-selection \
+  --p-parameter-tuning \
+  --p-estimator RandomForestClassifier \
+  --p-n-estimators 100 \
+  --o-visualization attacamasoil-transectname.qzv
+
+regressors
+
+For continuous data, you can use a random forest regressor.
+
+ Important: continuous data could be age, weight, etc, for each of your samples, but it could also be quantitative levels of some metabolite, host gene expression, etc.
+
+qiime sample-classifier regress-samples \
+  --i-table Analysis_filtered/table_filt.qza \
+  --m-metadata-file sample-metadata.tsv \
+  --m-metadata-column Elevation \
+  --p-optimize-feature-selection \
+  --p-parameter-tuning \
+  --p-estimator RandomForestRegressor \
+  --p-n-estimators 100 \
+  --o-visualization atacamsoil_elevation.qzv
