@@ -417,7 +417,7 @@ biom convert -i Analysis/filtered/feature-table_w_tax.biom -o Analysis/filtered/
 
 ```
 mkdir Analysis/rel_table
-
+```
 Instead of $levels use either 1,2,3,4,5,6,7 for different taxonomic levels
 
 ```
