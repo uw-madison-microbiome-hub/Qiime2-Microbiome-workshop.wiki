@@ -358,28 +358,17 @@ qiime tools export --input-path Analysis/taxa/classification.qza --output-path A
 A more useful output is the interactive stacked bar-charts of the taxonomic abundances across samples, which can be output with this command:
 
 ```
-qiime taxa barplot --i-table deblur_output/deblur_table_filt.qza \
-                   --i-taxonomy taxa/classification.qza \
-                   --m-metadata-file metadata.txt \
-                   --o-visualization taxa/taxa_barplot.qzv
+qiime taxa barplot --i-table Analysis/filtered/table_filt.qza --i-taxonomy Analysis/taxa/classification.qza --m-metadata-file sample-metadata.tsv --o-visualization Analysis/taxa/taxa_barplot.qzv
 ```
 
 Now the QIIME2 default in the above barplots is to plot each sample individually (opposite of what it was for the rarefaction curves!). However, in the visualizer you can label the samples according to their metadata types, but the plots are not summed together according to their metadata (as we could do in QIIME1 using the summarize_taxa_through_plots.py script), so we have to rerun the above command after running a new command first to group the samples by metadata - this creates a new feature table (you have to do this for each metadata category) which becomes the new input for the above same taxa barplot command (again, run each time for each metadata category). Note that CATEGORY here below is a placeholder for the text label of your category of interest from the metadata file.
 
 ```
-qiime feature-table group --i-table deblur_output/deblur_table_filt.qza \
-                          --p-axis sample \
-                          --p-mode sum \
-                          --m-metadata-file metadata.txt \
-                          --m-metadata-column CATEGORY \
-                          --o-grouped-table deblur_output/deblur_table_filt_CATEGORY.qza
+qiime feature-table group --i-table Analysis/filtered/table_filt.qza --p-axis sample --p-mode sum --m-metadata-file sample-metadata.tsv --m-metadata-column TransectName --o-grouped-table Analysis/filtered/table_filt_transectname.qza
 ```
 
 ```
-qiime taxa barplot --i-table deblur_output/deblur_table_filt_CATEGORY.qza \
-                   --i-taxonomy taxa/classification.qza \
-                   --m-metadata-file metadata.txt \
-                   --o-visualization taxa/taxa_barplot_CATEGORY.qzv
+qiime taxa barplot --i-tabnalysis/filtered/table_filt_transectname.qza --i-taxonomy Analysis/taxa/classification.qza --m-metadata-file sample-metadata.tsv --o-visualization Analysis/taxa/taxa_barplot_transectname.qzv
 ```
 
 ## 8. Calculating diversity metrics and generating ordination plots
@@ -387,12 +376,7 @@ qiime taxa barplot --i-table deblur_output/deblur_table_filt_CATEGORY.qza \
 Common alpha and beta-diversity metrics can be calculated with a single command in QIIME2. In addition, ordination plots (such as PCoA plots for weighted UniFrac distances) will be generated automatically as well. This command will also rarefy all samples to the sample sequencing depth before calculating these metrics (X is a placeholder for the lowest reasonable sample depth; samples with depth below this cut-off will be excluded).
 
 ```
-qiime diversity core-metrics-phylogenetic --i-table deblur_output/deblur_table_filt.qza \
-                                          --i-phylogeny tree_out/rep_seqs_filt_aligned_masked_tree_rooted.qza \
-                                          --p-sampling-depth X \
-                                          --m-metadata-file metadata.txt \
-                                          --p-n-jobs 4 \
-                                          --output-dir diversity
+qiime diversity core-metrics-phylogenetic --i-table Analysis/filtered/table_filt.qza --i-phylogeny Analysis/phylogeny/rep_seqs_filt_aligned_masked_tree_rooted.qza --p-sampling-depth 971 --m-metadata-file sample-metadata.tsv --output-dir Analysis/diversity
 ```
 
 You can then produce an alpha-diversity Shannon metric boxplot comparing the different categories in your metadata file using the following command (note that all the individual Shannon values for each sample are inside the shannon_vector.qza input file, if you wish to see them, and QIIME2 has many different metrics if you wish to use them).
