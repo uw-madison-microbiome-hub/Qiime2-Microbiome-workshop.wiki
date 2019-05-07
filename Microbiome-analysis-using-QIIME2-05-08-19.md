@@ -251,7 +251,10 @@ Total-frequency-based filtering is used to filter samples or features based on h
 
 ```
 qiime feature-table filter-samples --i-table Analysis/table.qza --p-min-frequency X --o-filtered-table Analysis/filtered/sample-frequency-filtered-table.qza
+```
+you can make a summary of the filtered abundance table:    
 
+```
 qiime feature-table summarize --i-table Analysis/filtered/sample-frequency-filtered-table.qza --o-visualization Analysis/filtered/sample-frequency-filtered-table_summary.qzv
 ```
 
