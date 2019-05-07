@@ -340,13 +340,13 @@ qiime diversity alpha-rarefaction --i-table Analysis/filtered/table_filt.qza --p
 
 You can assign taxonomy to your ASVs using a Naive-Bayes approach implemented in the scikit learn Python library and the SILVA database. Note that we have trained classifiers, but you will need to generate your own if your region of interest isn't there. 
 
-download a pre trained reference database
+**Do not run:** Download a pre trained reference database
 
 ```
 wget https://data.qiime2.org/2019.4/common/silva-132-99-515-806-nb-classifier.qza
 ```
 ```
-qiime feature-classifier classify-sklearn --i-reads Analysis/filtered/rep_seqs_filt.qza --i-classifier silva-132-99-515-806-nb-classifier.qza --output-dir Analysis/taxa 
+qiime feature-classifier classify-sklearn --i-reads Analysis/filtered/rep_seqs_filt.qza --i-classifier /mnt/software/workshop/data/qiime2/qiime2_tutorial/silva-132-99-515-806-nb-classifier.qza --output-dir Analysis/taxa 
 ```
 
 As with all QZA files, you can export the output file to take a look at the classifications and confidence scores:
