@@ -346,13 +346,13 @@ download a pre trained reference database
 wget https://data.qiime2.org/2019.4/common/silva-132-99-515-806-nb-classifier.qza
 ```
 ```
-qiime feature-classifier classify-sklearn --i-reads Analysis/filtered/rep_seqs_filt.qza --i-classifier silva-132-99-515-806-nb-classifier.qza --output-dir taxa 
+qiime feature-classifier classify-sklearn --i-reads Analysis/filtered/rep_seqs_filt.qza --i-classifier silva-132-99-515-806-nb-classifier.qza --output-dir Analysis/taxa 
 ```
 
 As with all QZA files, you can export the output file to take a look at the classifications and confidence scores:
 
 ```
-qiime tools export --input-path taxa/classification.qza --output-path taxa
+qiime tools export --input-path Analysis/taxa/classification.qza --output-path Analysis/taxa
 ```
 
 A more useful output is the interactive stacked bar-charts of the taxonomic abundances across samples, which can be output with this command:
