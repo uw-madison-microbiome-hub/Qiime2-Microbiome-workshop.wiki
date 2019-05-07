@@ -371,6 +371,15 @@ qiime feature-table group --i-table Analysis/filtered/table_filt.qza --p-axis sa
 qiime taxa barplot --i-tabnalysis/filtered/table_filt_transectname.qza --i-taxonomy Analysis/taxa/classification.qza --m-metadata-file sample-metadata.tsv --o-visualization Analysis/taxa/taxa_barplot_transectname.qzv
 ```
 
+### 7.1 Taxonomy-based filtering of tables and sequences
+Taxonomy-based filtering is a very common type of feature-metadata-based filtering
+
+```
+qiime taxa filter-table --i-table Analysis/filtered/table_filt.qza --i-taxonomy Analysis/taxa/classification.qza --p-exclude mitochondria,chloroplast --o-filtered-table Analysis/filtered/table-no-contam.qza
+
+qiime taxa filter-seqs --i-sequences Analysis/filtered/rep_seqs_filt.qza --i-taxonomy Analysis/taxa/classification.qza --p-exclude mitochondria,chloroplast --o-filtered-sequences Analysis/filtered/seq-no-contam.qza
+```
+
 ## 8. Calculating diversity metrics and generating ordination plots
 
 Common alpha and beta-diversity metrics can be calculated with a single command in QIIME2. In addition, ordination plots (such as PCoA plots for weighted UniFrac distances) will be generated automatically as well. This command will also rarefy all samples to the sample sequencing depth before calculating these metrics (X is a placeholder for the lowest reasonable sample depth; samples with depth below this cut-off will be excluded).
