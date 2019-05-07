@@ -301,8 +301,7 @@ qiime alignment mafft --i-sequences Analysis/filtered/rep_seqs_filt.qza --o-alig
 Variable positions in the alignment need to be masked before FastTree is run, which can be done with this command:
 
 ```
-qiime alignment mask --i-alignment phylogeny/rep_seqs_filt_aligned.qza \
-  --o-masked-alignment phylogeny/rep_seqs_filt_aligned_masked.qza
+qiime alignment mask --i-alignment Analysis/phylogeny/rep_seqs_filt_aligned.qza --o-masked-alignment Analysis/phylogeny/rep_seqs_filt_aligned_masked.qza
 ```
 
 ### 5.3 Running FastTree
@@ -310,9 +309,7 @@ qiime alignment mask --i-alignment phylogeny/rep_seqs_filt_aligned.qza \
 Finally FastTree can be run on this masked multiple-sequence alignment:
 
 ```
-qiime phylogeny fasttree --i-alignment phylogeny/rep_seqs_filt_aligned_masked.qza \
-                         --p-n-threads 4 \
-                         --o-tree phylogeny/rep_seqs_filt_aligned_masked_tree
+qiime phylogeny fasttree --i-alignment Analysis/phylogeny/rep_seqs_filt_aligned_masked.qza --o-tree Analysis/phylogeny/rep_seqs_filt_aligned_masked_tree
 ```
 
 ### 5.4 Add root to tree
@@ -320,8 +317,7 @@ qiime phylogeny fasttree --i-alignment phylogeny/rep_seqs_filt_aligned_masked.qz
 FastTree returns an unrooted tree. One basic way to add a root to a tree is to add it add it at the midpoint of the largest tip-to-tip distance in the tree, which is done with this command:
 
 ```
-qiime phylogeny midpoint-root --i-tree phylogeny/rep_seqs_filt_aligned_masked_tree.qza \
-                              --o-rooted-tree phylogeny/rep_seqs_filt_aligned_masked_tree_rooted.qza
+qiime phylogeny midpoint-root --i-tree Analysis/phylogeny/rep_seqs_filt_aligned_masked_tree.qza --o-rooted-tree Analysis/phylogeny/rep_seqs_filt_aligned_masked_tree_rooted.qza
 ```
 
 The ASV/OTU phylogeny tree can be found in the phylogeny folder in the file rep_seqs_filt_aligned_masked_tree_rooted.qza and can be directly uploaded into [iTOL website](https://itol.embl.de) to visualize the tree
@@ -331,33 +327,26 @@ The ASV/OTU phylogeny tree can be found in the phylogeny folder in the file rep_
 A key quality control step is to plot rarefaction curves for all of your samples to determine if you performed sufficient sequencing. The below command will generate these plots (X is a placeholder for the maximum depth in your dataset).
 
 ```
-qiime diversity alpha-rarefaction --i-table dada2_output/filtered/dada2_table_filt.qza \
-                                  --p-max-depth X \
-                                  --p-steps 20 \
-                                  --i-phylogeny phylogeny/rep_seqs_filt_aligned_masked_tree_rooted.qza \
-                                  --m-metadata-file metadata.txt \
-                                  --o-visualization rarefaction_curves.qzv
+qiime diversity alpha-rarefaction --i-table Analysis/filtered/table_filt.qza --p-max-depth 8037 --p-steps 20 --i-phylogeny Analysis/phylogeny/rep_seqs_filt_aligned_masked_tree_rooted.qza --m-metadata-file sample-metadata.tsv --o-visualization Analysis/rarefaction/rarefaction_curves.qzv
 ```
 
 For some reason, the QIIME2 default in the above curves with the metadata file (which you can see in the visualization) is to not give you the option of seeing each sample's rarefaction curve individually (even though this is the default later on in stacked barplots!), only the "grouped" curves by each metadata type. As it can be quite important in data QC to see if you have inconsistent samples, we need to rerun the above command, but this time omitting the metadata file (use the same X for the maximum depth, as above).
 
 ```
-qiime diversity alpha-rarefaction --i-table dada2_output/filtered/deblur_table_filt.qza \
-                                  --p-max-depth X \
-                                  --p-steps 20 \
-                                  --i-phylogeny phylogeny/rep_seqs_filt_aligned_masked_tree_rooted.qza \
-                                  --o-visualization rarefaction_curves_eachsample.qzv
+qiime diversity alpha-rarefaction --i-table Analysis/filtered/table_filt.qza --p-max-depth 8037 --p-steps 20 --i-phylogeny Analysis/phylogeny/rep_seqs_filt_aligned_masked_tree_rooted.qza --o-visualization Analysis/rarefaction/rarefaction_curves_each_curve.qzv
 ```
 
 ## 7. Assign taxonomy
 
 You can assign taxonomy to your ASVs using a Naive-Bayes approach implemented in the scikit learn Python library and the SILVA database. Note that we have trained classifiers, but you will need to generate your own if your region of interest isn't there. 
 
+download a pre trained reference database
+
 ```
-qiime feature-classifier classify-sklearn --i-reads deblur_output/rep_seqs_filt.qza \
-                                          --i-classifier /home/shared/taxa_classifiers/classifier_silva_132_99_16S_V6.V8_B969F_BA1406R.qza \
-                                          --p-n-jobs 4 \
-                                          --output-dir taxa  
+wget https://data.qiime2.org/2019.4/common/silva-132-99-515-806-nb-classifier.qza
+```
+```
+qiime feature-classifier classify-sklearn --i-reads Analysis/filtered/rep_seqs_filt.qza --i-classifier silva-132-99-515-806-nb-classifier.qza --output-dir taxa 
 ```
 
 As with all QZA files, you can export the output file to take a look at the classifications and confidence scores:
