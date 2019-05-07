@@ -441,8 +441,10 @@ We’ll start by creating a feature table that contains only the Site name - BAQ
 
 ```
 qiime feature-table filter-samples --i-table Analysis/filtered/table_filt.qza --m-metadata-file sample-metadata.tsv --p-where "SiteName='BAQ2420'" --o-filtered-table Analysis/ancom/BAQ2420-table.qza
+```
 
-
+adding pusedocount
+```
 qiime composition add-pseudocount --i-table Analysis/ancom/BAQ2420-table.qza --o-composition-table Analysis/ancom/comp-BAQ2420-table.qza
 ```
 
