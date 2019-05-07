@@ -382,20 +382,13 @@ qiime diversity core-metrics-phylogenetic --i-table Analysis/filtered/table_filt
 You can then produce an alpha-diversity Shannon metric boxplot comparing the different categories in your metadata file using the following command (note that all the individual Shannon values for each sample are inside the shannon_vector.qza input file, if you wish to see them, and QIIME2 has many different metrics if you wish to use them).
 
 ```
-qiime diversity alpha-group-significance --i-alpha-diversity diversity/shannon_vector.qza \
-                                         --m-metadata-file metadata.txt \
-                                         --o-visualization diversity/shannon_compare_groups.qzv
+qiime diversity alpha-group-significance --i-alpha-diversity Analysis/diversity/shannon_vector.qza --m-metadata-file sample-metadata.tsv --o-visualization Analysis/diversity/shannon_compare_groups.qzv
 ```
 
 Next we’ll analyze sample composition in the context of categorical metadata using PERMANOVA using the `beta-group-significance` command. The following commands will test whether distances between samples within a group, are more similar to each other than they are to samples from the other groups. If you call this command with the -`-p-pairwise parameter`, as we’ll do here, it will also perform pairwise tests that will allow you to determine which specific pairs of groups (e.g., tongue and gut) differ from one another. 
 
 ```
-qiime diversity beta-group-significance \
-  --i-distance-matrix core-metrics-results/unweighted_unifrac_distance_matrix.qza \
-  --m-metadata-file sample-metadata.tsv \
-  --m-metadata-column BodySite \
-  --o-visualization core-metrics-results/unweighted-unifrac-body-site-significance.qzv \
-  --p-pairwise
+qiime diversity beta-group-significance --i-distance-matrix Analysis/diversity/unweighted_unifrac_distance_matrix.qza --m-metadata-file sample-metadata.tsv --m-metadata-column TransectName --o-visualization Analysis/diversity/unweighted-unifrac-Transect-Name-significance.qzv --p-pairwise
 ```
 
 ## 9 Exporting the final abundance, and sequence files
@@ -405,19 +398,19 @@ Lastly, to get the BIOM file (with associated taxonomy), and FASTA file (one per
 ### 9.1 For FASTA:
 
 ```
-qiime tools export --input-path deblur_output/rep_seqs_filt.qza --output-path deblur_output_exported
+qiime tools export --input-path Analysis/filtered/rep_seqs_filt.qza --output-path Analysis/filtered/rep_seq_exported
 ```
 
 ### 9.2 For BIOM w/taxonomy:
 
 ```
-sed -i -e '1 s/Feature/#Feature/' -e '1 s/Taxon/taxonomy/' taxa/taxonomy.tsv                
+sed -i -e '1 s/Feature/#Feature/' -e '1 s/Taxon/taxonomy/' Analysis/taxa/taxonomy.tsv                
 
-qiime tools export --input-path deblur_output/deblur_table_filt.qza --output-path deblur_output_exported       
+qiime tools export --input-path Analysis/filtered/table_filt.qza --output-path Analysis/filtered/table_filt_exported       
 
-biom add-metadata -i deblur_output_exported/feature-table.biom -o deblur_output_exported/feature-table_w_tax.biom --observation-metadata-fp taxa/taxonomy.tsv --sc-separated taxonomy         
+biom add-metadata -i Analysis/filtered/table_filt_exported/feature-table.biom -o Analysis/filtered/feature-table_w_tax.biom --observation-metadata-fp Analysis/taxa/taxonomy.tsv --sc-separated taxonomy         
 
-biom convert -i deblur_output_exported/feature-table_w_tax.biom -o deblur_output_exported/feature-table_w_tax.txt --to-tsv --header-key taxonomy           
+biom convert -i Analysis/filtered/feature-table_w_tax.biom -o Analysis/filtered/feature-table_w_tax.txt --to-tsv --header-key taxonomy           
 ```
 
 ### 9.3 Relative abundance at different levels
