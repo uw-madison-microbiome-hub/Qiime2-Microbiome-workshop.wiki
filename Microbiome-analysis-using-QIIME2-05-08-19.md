@@ -415,16 +415,19 @@ biom convert -i Analysis/filtered/feature-table_w_tax.biom -o Analysis/filtered/
 
 ### 9.3 Relative abundance at different levels
 
+```
+mkdir Analysis/rel_table
+
 Instead of $levels use either 1,2,3,4,5,6,7 for different taxonomic levels
 
 ```
-qiime taxa collapse --i-table filtered/table_filt.qza --i-taxonomy ../training-feature-classifiers/taxonomy.qza --p-level $levels --o-collapsed-table phyla-table_L$levels.qza     
+qiime taxa collapse --i-table Analysis/filtered/table_filt.qza --i-taxonomy Analysis/taxa/classification.qza --p-level $levels --o-collapsed-table Analysis/rel_table/phyla-table_L$levels.qza     
 
-qiime feature-table relative-frequency --i-table phyla-table_L$levels.qza --o-relative-frequency-table rel-phyla-table_L$levels.qza
+qiime feature-table relative-frequency --i-table Analysis/rel_table/phyla-table_L$levels.qza --o-relative-frequency-table Analysis/rel_table/rel-phyla-table_L$levels.qza
       
-qiime tools export --input-path rel-phyla-table_L$levels.qza --output-path rel-table_L$levels      
+qiime tools export --input-path Analysis/rel_table/rel-phyla-table_L$levels.qza --output-path Analysis/rel_table/rel-table_L$levels      
     
-biom convert -i rel-table_L$levels/feature-table.biom -o rel-table_L$levels/rel-phyla-table_L$levels.tsv --to-tsv        
+biom convert -i Analysis/rel_table/rel-table_L$levels/feature-table.biom -o Analysis/rel_table/rel-table_L$levels/rel-phyla-table_L$levels.tsv --to-tsv        
 ```
 
 ## Differential abundance testing
@@ -437,14 +440,14 @@ mkdir ancom
 We’ll start by creating a feature table that contains only the Site name - BAQ2420.
 
 ```
-qiime feature-table filter-samples --i-table filtered/table.qza --m-metadata-file sample-metadata.tsv --p-where "SiteName='BAQ2420'" --o-filtered-table ancom/BAQ2420-table.qza
+qiime feature-table filter-samples --i-table Analysis/filtered/table_filt.qza --m-metadata-file sample-metadata.tsv --p-where "SiteName='BAQ2420'" --o-filtered-table Analysis/ancom/BAQ2420-table.qza
 
 
-qiime composition add-pseudocount --i-table ancom/BAQ2420-table.qza --o-composition-table ancom/comp-BAQ2420-table.qza
+qiime composition add-pseudocount --i-table Analysis/ancom/BAQ2420-table.qza --o-composition-table Analysis/ancom/comp-BAQ2420-table.qza
 ```
 
 We can then run ANCOM on the `Description` column to determine what features differ in abundance across the Site name - BAQ2420   
 
 ```
-qiime composition ancom --i-table ancom/comp-BAQ2420-table.qza --m-metadata-file sample-metadata.tsv --m-metadata-column Description --o-visualization ancom/ancom-Description.qzv
+qiime composition ancom --i-table Analysis/ancom/comp-BAQ2420-table.qza --m-metadata-file sample-metadata.tsv --m-metadata-column Description --o-visualization Analysis/ancom/ancom-Description.qzv
 ```
