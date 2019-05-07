@@ -454,7 +454,7 @@ We can then run ANCOM on the `Description` column to determine what features dif
 qiime composition ancom --i-table Analysis/ancom/comp-BAQ2420-table.qza --m-metadata-file sample-metadata.tsv --m-metadata-column Description --o-visualization Analysis/ancom/ancom-Description.qzv
 ```
 
-## classifiers
+### classifiers
 
 We can use a random forest classifier directly within QIIME via the qiime sample-classifier tool.
 
@@ -468,7 +468,7 @@ qiime sample-classifier classify-samples \
   --p-n-estimators 100 \
   --o-visualization attacamasoil-transectname.qzv
 
-regressors
+### regressors
 
 For continuous data, you can use a random forest regressor.
 
