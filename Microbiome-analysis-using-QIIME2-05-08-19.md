@@ -228,7 +228,7 @@ qiime feature-table tabulate-seqs --i-data Analysis/rep-seqs.qza --o-visualizati
 You should take a look at the read count table to see how many reads were retained at each step of the DADA2 pipeline:
 
 ```
-qiime tools export --input-path dada2_output/denoising_stats.qza --output-path dada2_output
+qiime tools export --input-path Analysis/denoising-stats.qza --output-path Analysis/dada2_output
 ```
 
 ## 4. Filtering resultant table
@@ -238,35 +238,43 @@ qiime tools export --input-path dada2_output/denoising_stats.qza --output-path d
 Once a denoising pipeline has been run you can summarize the output table with the below command, which will create a visualization artifact for you to view. You should use this visualization to decide how to filter your table and also if you want to rarefy your data (which simplifies your analyses, but throws out data!) you can choose a cut-off based on this file.
 
 ```
-qiime feature-table summarize --i-table dada2_output/table.qza --o-visualization dada2_output/dada2_table_summary.qzv
+qiime feature-table summarize --i-table Analysis/table.qza --o-visualization Analysis/table_summary.qzv
 ```
 
-### 4.2 Filter out rare ASVs
+### 4.2 Total-frequency-based filtering
 
 ```
-mkdir filtered
+mkdir Analysis/filtered
 ```
+
+Total-frequency-based filtering is used to filter samples or features based on how frequently they are represented in the feature table. (X is a placeholder for your choice)
+
+```
+qiime feature-table filter-samples --i-table Analysis/table.qza --p-min-frequency X --o-filtered-table Analysis/filtered/sample-frequency-filtered-table.qza
+
+qiime feature-table summarize --i-table Analysis/filtered/sample-frequency-filtered-table.qza --o-visualization Analysis/filtered/sample-frequency-filtered-table_summary.qzv
+```
+
+### 4.3 Filter out rare ASVs
 
 Based on the above summary visualization you can choose a cut-off for how frequent a variant needs to be (and optionally how many samples need to have the variant) for it to be retained. One possible choice would be to remove all ASVs that have a frequency of less than 0.1% of the mean sample depth. This cut-off excludes ASVs that are likely due to MiSeq bleed-through between runs (reported by Illumina to be 0.1% of reads). To calculate this cut-off you would identify the mean sample depth in the above visualization, multiply it by 0.001, and round to the nearest integer.
 
 Once you've determined how you would like to filter your table you can do so with this command (X is a placeholder for your choice):
 
 ```
-qiime feature-table filter-features --i-table dada2_output/table.qza --p-min-frequency X --p-min-samples 1 --o-filtered-table dada2_output/filtered/dada2_table_filt.qza      
+qiime feature-table filter-features --i-table Analysis/filtered/sample-frequency-filtered-table.qza --p-min-frequency 4 --p-min-samples 1 --o-filtered-table Analysis/filtered/table_filt.qza     
 ```
 
 Since the ASVs will be in a separate FASTA file you can exclude the low frequency ASVs from the sequence file with this command:
 
 ```
-qiime feature-table filter-seqs --i-data dada2_output/representative_sequences.qza \
-                                --i-table dada2_output/filtered/dada2_table_filt.qza \
-                                --o-filtered-data dada2_output/filtered/rep_seqs_filt.qza
+qiime feature-table filter-seqs --i-data Analysis/rep-seqs.qza --i-table Analysis/filtered/table_filt.qza --o-filtered-data Analysis/filtered/rep_seqs_filt.qza
 ```
 
 Finally, you can make a new summary of the filtered abundance table:
 
 ```
-qiime feature-table summarize --i-table dada2_output/filtered/deblur_table_filt.qza --o-visualization dada2_output/filtered/dada2_table_filt_summary.qzv
+qiime feature-table summarize --i-table Analysis/filtered/table_filt.qza --o-visualization Analysis/filtered/table_filt_summary.qzv
 ```
 
 ### 5. Build quick phylogeny with FastTree
@@ -276,15 +284,13 @@ qiime feature-table summarize --i-table dada2_output/filtered/deblur_table_filt.
 We'll need to make a multiple-sequence alignment of the ASVs before running FastTree. First, we'll make a folder for the output files.
 
 ```
-mkdir phylogeny
+mkdir Analysis/phylogeny
 ```
 
 We'll use MAFFT to make a de novo multiple-sequence alignment of the ASVs.
 
 ```
-qiime alignment mafft --i-sequences dada2_output/filtered/rep_seqs_filt.qza \
-                      --p-n-threads 4 \
-                      --o-alignment phylogeny/rep_seqs_filt_aligned.qza
+qiime alignment mafft --i-sequences Analysis/filtered/rep_seqs_filt.qza --o-alignment Analysis/phylogeny/rep_seqs_filt_aligned.qza
 ```
 
 ### 5.2 Filtering multiple-sequence alignment
